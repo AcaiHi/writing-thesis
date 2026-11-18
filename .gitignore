@@ -1,0 +1,21 @@
+# Built binaries and release artifacts
+bin/
+dist/
+*.exe
+*.out
+*.test
+coverage.out
+
+# Python caches
+__pycache__/
+*.py[cod]
+
+# Build and cache outputs
+.cache/
+build/
+*.doc
+*.docx
+*.pdf
+*.pages.json
+!docs/diagrams/*.png
+!docs/diagrams/*.svg
