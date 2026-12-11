@@ -47,6 +47,7 @@ thesisgen check   <src> [--strict-prose] [--no-prose]        靜態檢查原始�
 thesisgen build   <src> [-o 輸出主檔名] [--cite apa|ieee] [--no-word] [--no-mathtype]
 thesisgen check   <檔.doc|檔.docx>                           成品格式檢查（Normal 樣式、字型與分區字級、無段距、跨頁續表、編號連續）
 thesisgen render  <檔.pdf> [-r dpi]                          每頁轉 PNG（pdftoppm）
+thesisgen doctor  [--json]                                   分級檢查本機環境就緒狀態（Tier 0/1/2）
 thesisgen version                                            列印二進位檔版本（亦支援 --version / -v）
 ```
 

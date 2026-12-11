@@ -5,6 +5,7 @@
 //	thesisgen build   <src-dir> [-o out-base] [--cite apa|ieee] [--no-word] [--no-mathtype]
 //	thesisgen check   <file.doc|file.docx|src-dir> [--strict-prose] [--no-prose]
 //	thesisgen render  <file.pdf> [-r dpi]
+//	thesisgen doctor  [--json]
 //	thesisgen version
 package main
 
@@ -24,6 +25,7 @@ func usage() {
   thesisgen build   <src-dir> [-o out-base] [--cite apa|ieee] [--no-word] [--no-mathtype]
   thesisgen check   <file.doc|file.docx|src-dir> [--strict-prose] [--no-prose]
   thesisgen render  <file.pdf> [-r dpi]                          PDF pages to PNG (pdftoppm)
+  thesisgen doctor  [--json]                                     check Tier 0/1/2 environment readiness
   thesisgen version                                              print binary version`)
 	os.Exit(2)
 }
@@ -39,6 +41,20 @@ func main() {
 	}
 	if cmd == "-h" || cmd == "--help" || cmd == "help" {
 		usage()
+	}
+	if cmd == "doctor" {
+		asJSON := false
+		for _, f := range os.Args[2:] {
+			if f == "--json" {
+				asJSON = true
+			} else {
+				fail("unknown flag " + f)
+			}
+		}
+		if err := printDoctor(asJSON); err != nil {
+			fail(err.Error())
+		}
+		return
 	}
 	if len(os.Args) < 3 {
 		usage()
