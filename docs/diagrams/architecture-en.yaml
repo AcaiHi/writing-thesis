@@ -1,0 +1,93 @@
+title: "writing-thesis (thesisgen) End-to-End Thesis Build & Format Audit Architecture"
+lang: en
+theme: clean
+legend: true
+phases:
+  - id: phase_prep
+    title: "Phase 1: Tiered Pre-flight & Source Static Check"
+    subtitle: "Verify tiered dependencies and validate citations, labels, equations, and syntax"
+    color: slate
+    nodes:
+      - type: start
+        id: start
+      - id: doctor
+        type: step
+        label: "Run tiered environment check"
+        sub: "thesisgen doctor (Tier 0 / 1 / 2)"
+      - id: parse
+        type: step
+        label: "Parse thesis sources & BibTeX"
+        sub: "thesis.meta · refs.bib · *.md"
+      - id: src_check
+        type: step
+        label: "Run static source checker"
+        sub: "thesisgen check (refs & prose)"
+  - id: phase_build
+    title: "Phase 2: Asset Caching, Pure-OOXML Build & Page Convergence"
+    subtitle: "Build plain-text-appearance DOCX and converge pages & table splits"
+    color: teal
+    nodes:
+      - id: assets
+        type: fork
+        label: "Prepare vector charts and OLE caches"
+        branches:
+          - label: "Charts (Dual Engine)"
+            nodes:
+              - id: chart_eng
+                type: step
+                label: "Compile vector charts"
+                sub: "13 types · 9 themes · EMF / Excel"
+          - label: "Equations & Diagrams"
+            nodes:
+              - id: ole_eng
+                type: step
+                label: "Build MathType & Visio assets"
+                sub: "MathType 7 MTEF · safe SVG"
+      - id: ooxml
+        type: step
+        label: "Assemble pure-OOXML DOCX"
+        sub: "18pt grid · step & 3-line tables"
+      - id: platform
+        type: choice
+        label: "Windows & Word available?"
+        merge: true
+        branches:
+          - guard: "[Cross-platform / --no-word]"
+            nodes:
+              - id: docx_out
+                type: step
+                label: "Emit pure-OOXML DOCX"
+                sub: "Linux / macOS / CI output"
+          - guard: "[Windows + Word COM]"
+            nodes:
+              - id: word_measure
+                type: step
+                label: "Measure TOC & split tables"
+                sub: "Read pages & auto-split tables"
+      - id: converge
+        type: decision
+        label: "Pages & table splits stable?"
+        pass_guard: "[Converged]"
+        branch_guard: "[Re-layout (<= 3 rounds)]"
+        goto: ooxml
+        rail: right
+        rail_label: "Rebuild with measured pages & breaks"
+  - id: phase_verify
+    title: "Phase 3: Multi-Format Export & Deliverable Audit"
+    subtitle: "Verify zero pagination drift between DOCX and DOC and audit format rules"
+    color: amber
+    nodes:
+      - id: export_all
+        type: step
+        label: "Export DOC & vector PDF"
+        sub: "Upgrade previews & verify drift"
+      - id: doc_check
+        type: step
+        label: "Audit deliverable formatting"
+        sub: "thesisgen check <doc> (0 drift)"
+      - id: render_qa
+        type: step
+        label: "Render PNG pages for QA"
+        sub: "thesisgen render <pdf> sign-off"
+      - type: end
+        id: end

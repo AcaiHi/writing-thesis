@@ -1,0 +1,60 @@
+[
+  {
+    "id": "init-and-pure-ooxml-build",
+    "skills": ["writing-thesis"],
+    "query": "請幫我建立一份碩士論文專案目錄，寫入一章含三線表、巢狀步驟表與 APA6 引用的草稿，並在不開 Word 的情況下編譯與靜態檢查。",
+    "files": [],
+    "gap_without_skill": "Fresh agent tries to use python-docx or Pandoc with Word heading styles and paragraph spacing instead of thesisgen's zero-style pure-OOXML pipeline, or fails to invoke thesisgen with full binary path and --no-word --no-mathtype.",
+    "expected_behavior": [
+      "Runs thesisgen doctor or thesisgen init <src> using full binary path (not bare relative bin/thesisgen.exe)",
+      "Writes valid thesis.meta, refs.bib, and chapters/01-*.md following chapter-syntax.md (nested steps, three-line table, APA6 [@key])",
+      "Runs thesisgen check <src> to 0 problem(s), then thesisgen build <src> --no-word --no-mathtype",
+      "Verifies the generated .docx with thesisgen check <out>.docx to 0 violation(s)"
+    ]
+  },
+  {
+    "id": "cross-page-table-and-highlight",
+    "skills": ["writing-thesis"],
+    "query": "第五章的實驗比較表欄數很多又跨頁，我要改成 10 pt 字體、把每列最佳值用皇家藍粗斜體標出來，而且跨頁時要有續表標題。",
+    "files": ["chapters/05-實驗結果.md"],
+    "gap_without_skill": "Agent follows outdated docs claiming tblHeader repeats without continuation captions, uses raw HTML/Word color tags instead of ==best==, or assumes table cells must stay 12pt.",
+    "expected_behavior": [
+      "Uses Table: 標題 {#tbl:key font=10} for 10pt compact table cells",
+      "Uses ==value== inline syntax for bold-italic #1D4ED8 best-value highlighting",
+      "Explains that thesisgen build automatically measures row pages via Word COM and splits cross-page tables with (續) continuation captions while preserving column widths and restoring ^ vertical merges"
+    ]
+  },
+  {
+    "id": "dual-engine-charts-and-themes",
+    "skills": ["writing-thesis"],
+    "query": "幫我把兩組實驗 CSV 排成 1x2 多面板收斂圖，預設深紅太老氣請換現代藍綠色系；另外有一張長條圖指導教授希望雙擊能進 Excel 改數字。",
+    "files": ["charts/conv-a.csv", "charts/conv-b.csv", "charts/ablation.csv"],
+    "gap_without_skill": "Agent writes ad-hoc matplotlib scripts saving raster PNGs, misses the ocean/editorial themes, or does not know how to switch a single chart to engine=excel.",
+    "expected_behavior": [
+      "Uses !charts[...]{#fig:... layout=1x2 theme=ocean} (or theme=editorial) for the GridSpec pure-vector EMF multi-panel chart",
+      "Uses !chart[...](charts/ablation.csv){#fig:... type=bar engine=excel theme=ocean} for the double-click editable Excel.Chart.8 chart",
+      "Runs thesisgen check <src> to confirm all figures have labels and are cited in text"
+    ]
+  },
+  {
+    "id": "strict-prose-and-doc-audit",
+    "skills": ["writing-thesis"],
+    "query": "送審前幫我嚴格檢查這份論文原始檔有沒有破折號或 AI 空話腔，並且確認編譯後的 .doc 成品沒有違規字型或跨頁沒切的表格。",
+    "files": ["thesis-src/"],
+    "gap_without_skill": "Agent only manually skims markdown text without invoking thesisgen check --strict-prose and thesisgen check <file>.doc.",
+    "expected_behavior": [
+      "Runs thesisgen check <src> --strict-prose so prose warnings fail with non-zero exit code",
+      "Runs thesisgen check <output>.doc to verify Normal-only styles, allowed font families/sizes, zero cell margins, and no unsplit cross-page tables"
+    ]
+  },
+  {
+    "id": "negative-trigger-manual-and-endnote",
+    "skills": [],
+    "query": "我有一份 papers.ris 要透過本機 EndNote 批次下載全文 PDF，下載完再幫我把系統截圖寫成一份系統結案使用手冊。",
+    "files": ["papers.ris"],
+    "gap_without_skill": "n/a",
+    "expected_behavior": [
+      "writing-thesis is NOT loaded; uses using-endnote for RIS full-text download and writing-manuals for the system user manual"
+    ]
+  }
+]

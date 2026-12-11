@@ -1,0 +1,93 @@
+title: "writing-thesis (thesisgen) 端對端論文編譯與格式稽核架構"
+lang: zh
+theme: clean
+legend: true
+phases:
+  - id: phase_prep
+    title: "階段一：環境預檢與原始檔靜態檢查"
+    subtitle: "確認三級依賴並驗證書目引用、標籤、公式與語法"
+    color: slate
+    nodes:
+      - type: start
+        id: start
+      - id: doctor
+        type: step
+        label: "執行分級環境預檢"
+        sub: "thesisgen doctor（Tier 0/1/2 檢查）"
+      - id: parse
+        type: step
+        label: "解析論文原始檔與書目"
+        sub: "thesis.meta · refs.bib · *.md"
+      - id: src_check
+        type: step
+        label: "執行原始檔靜態檢核"
+        sub: "thesisgen check（引用 · 孤兒圖表 · 括號）"
+  - id: phase_build
+    title: "階段二：資源快取、純 OOXML 組裝與頁碼收斂"
+    subtitle: "零樣式純文字外觀排版，並依平台切換跨平台輸出或 Word COM 收斂"
+    color: teal
+    nodes:
+      - id: assets
+        type: fork
+        label: "並行準備向量圖表與物件快取"
+        branches:
+          - label: "統計圖表（雙引擎）"
+            nodes:
+              - id: chart_eng
+                type: step
+                label: "編譯純向量統計圖表"
+                sub: "13 類圖 · 9 套主題 · EMF / Excel"
+          - label: "公式與架構圖"
+            nodes:
+              - id: ole_eng
+                type: step
+                label: "產生公式與無邊界圖檔"
+                sub: "MathType 7 MTEF · Visio 安全 SVG"
+      - id: ooxml
+        type: step
+        label: "建立零樣式純 OOXML DOCX"
+        sub: "18 pt 格線 · 扁平步驟表 · 三線表"
+      - id: platform
+        type: choice
+        label: "具備 Windows 與 Word？"
+        merge: true
+        branches:
+          - guard: "[跨平台 / --no-word]"
+            nodes:
+              - id: docx_out
+                type: step
+                label: "輸出純 OOXML DOCX"
+                sub: "Linux / macOS / CI 零依賴交付"
+          - guard: "[Windows + Word COM]"
+            nodes:
+              - id: word_measure
+                type: step
+                label: "量測目錄與跨頁表格"
+                sub: "實測標題頁碼並自動切分 (續) 表"
+      - id: converge
+        type: decision
+        label: "頁碼與續表切點已收斂？"
+        pass_guard: "[頁碼穩定]"
+        branch_guard: "[需重排（<= 3 輪）]"
+        goto: ooxml
+        rail: right
+        rail_label: "回填實頁碼與切點重建"
+  - id: phase_verify
+    title: "階段三：多格式交付與成品違規稽核"
+    subtitle: "比對 DOCX 與 DOC 零頁碼漂移，並逐項查驗純文字外觀規範"
+    color: amber
+    nodes:
+      - id: export_all
+        type: step
+        label: "轉存 DOC 與純向量 PDF"
+        sub: "升級 Excel 向量預覽並核對零頁漂移"
+      - id: doc_check
+        type: step
+        label: "執行成品格式違規稽核"
+        sub: "thesisgen check <doc>（字型 · 零段距）"
+      - id: render_qa
+        type: step
+        label: "輸出抽樣頁 PNG 驗收交付"
+        sub: "thesisgen render <pdf> 視覺抽檢交付"
+      - type: end
+        id: end
