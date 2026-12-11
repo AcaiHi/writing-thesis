@@ -1,0 +1,37 @@
+# Changelog
+
+本檔案記錄 `writing-thesis`（`thesisgen`）從純 OOXML 碩士論文編譯器誕生、歷經多章真實論文撰寫與圖表渲染實戰打磨，到去敏開源化、分級診斷與完整回歸測試覆蓋的演進歷程與架構取捨。
+
+---
+
+## [1.1.0] - 2026-12-11
+
+完成全面去敏獨立開源化、修正 6 處文件與程式碼漂移、新增分級環境診斷與 `//go:embed` 繪圖模組拆分、補齊純 Go 核心回歸測試與效能微基準，並補全雙語文件與 `actflow` 純向量架構圖（#1、#2、#3、#4、#5、#6、#7、#8）。
+
+### 架構取捨：純 Go 核心與外部橋接邊界
+- **為什麼主編譯器與稽核器採 100% 純 Go 標準庫**：OOXML ZIP 封裝、Markdown 子集解析、BibTeX APA6/IEEE 書目引擎、三線表跨頁切割運算與成品 XML 違規掃描全部零外部依賴，單一執行檔毫秒級啟動，讓 macOS / Linux / CI 不需安裝 Word 或 Python 即可執行 `init`、`check <src>` 與 `build --no-word --no-mathtype`（Tier 0）。
+- **為什麼保留 Windows PowerShell COM 橋接（`com_windows.go`）與非 Windows 優雅降級（`com_other.go`）**：Microsoft Word 的中英文斷行與 18 pt 格線分頁引擎無法由 LibreOffice 或純 Go 精準重現，且 Word COM 具大量動態命名參數；透過 build tag 將 COM 隔離至 `com_windows.go` 並在非 Windows 回傳清楚降級訊息，兼顧 4 平台交叉編譯綠燈與 Windows 零頁碼漂移。
+- **為什麼以 `//go:embed` 拆分 Python 統計繪圖引擎（`src/embed/plot_emf.py`）而非硬用 Go 重寫**：KDE 雨雲圖、Mann-Whitney U 檢定、Friedman-Nemenyi 臨界差異圖與 `GridSpec` 多面板在 Go 生態欠缺等效頂刊品質替代；改以 `//go:embed` 內嵌並透過 stdin 執行，既維持單一二進位檔與零暫態 `.py` 落盤，又能讓繪圖引擎獨立接受 Python AST／語法檢驗。
+
+### Added
+- **分級環境診斷 `thesisgen doctor [--json]`（#3、#4）**：一次盤點 Tier 0（純 Go OOXML）、Tier 1（Python + Matplotlib/SciPy/NumPy、Poppler `pdftocairo`/`pdftoppm` 含 WinGet 路徑自動探測、LibreOffice）與 Tier 2（Windows Word/Excel/Visio/MathType 7 登錄狀態、`.eqp` 偏好檔、配套腳本與執行中 `WINWORD.EXE` 鎖檔提醒）；非 Windows 自動標示 Tier 2 為 `skipped`。
+- **版本與文體稽核旗標（#1、#2）**：新增 `thesisgen version` / `--version` / `-v`（由 `-ldflags "-s -w -X main.version=..."` 注入），並於 `thesisgen check` 新增 `--strict-prose`（將中文散文警訊升格為非零錯誤）與 `--no-prose`。
+- **純 Go 核心回歸測試與微基準測試（#5、#6）**：新增 `cite_test.go`、`inline_table_test.go`、`source_build_test.go`、`bench_test.go`，完整覆蓋歷史 BibTeX 邊界、跨頁 `(續)` 切表與 `^` 合併格還原、端對端純 OOXML 建置＋破壞性 `checkDoc` 驗證、9 套色系與 6 類原生 Excel 圖表生成，總語句覆蓋率達 **60.8%**（純 Go 非 COM 核心 >80%），附 4 項真實 Micro-Benchmarks。
+- **雙語文件、純向量架構圖與評測套件（#7、#8）**：以 `actflow v1.1.0`（`--theme clean --strict-uml`，0E/0W）繪製 `docs/diagrams/architecture-{zh,en}.{yaml,svg,png}`，補齊對稱雙語 `README.md` / `README.en.md`、`evals/evals.json` 與 `evals/eval-record.json`。
+
+### Fixed & Changed
+- **一次修平 6 處 Doc-Code 矛盾（#1、#2）**：同步更新跨頁 `(續)` 自動切表規格、`eqColSide = 720` 公式三欄寬（`720 / 7064 / 720`）、`==最佳值==`（`#1D4ED8` 粗斜體）與 10 pt (`sz=20`) 表格字級、全 9 套主題色系（`assets.go` 同步補齊 `ocean` 與 `editorial`），並移除 `SKILL.md` 已完成的浮水印 TODO。
+- **消除硬寫本機路徑（#1、#2）**：支援 `MATHTYPE_PREFS`、`THESISGEN_MATHTYPE_SCRIPT`、`THESISGEN_VISIO_SCRIPT` 環境變數覆寫與多路徑自動探測；`findPdftoppm` 同步支援由 `pdftocairo` 同層 WinGet 套件目錄自動尋找 `pdftoppm`。
+
+---
+
+## [1.0.0] - 2026-11-30（去敏公開基線，還原 2026-11-18 至 11-30 演進成果）
+
+將實戰淬鍊完成的純 OOXML 論文編譯器與檢查器全面去敏（清除所有真實人名、特定學校系所預設與私有儲存庫路徑），拆分跨平台 build tag（`com_windows.go` / `com_other.go`、`strokes_windows.go` / `strokes_other.go`），並配置 MIT `LICENSE`、Ubuntu + Windows 雙平台 CI 與 4 平台自動化 Release。
+
+### 歷史關鍵里程碑（2026-11-18 ~ 2026-12-10）
+- **2026-11-18**：確立「零樣式純文字外觀 `.doc`」與「格式規則全進編譯器與 `check`」架構，實作 18 pt 格線、純文字目錄點線定位、三線表與 APA6/IEEE 內建書目。
+- **2026-11-19**：導入 `(D+1)` 欄扁平無框線步驟表消除 ECMA-376 幽靈空行；診斷並根治原生 Excel 圖表存 `.doc` 退化為 150 DPI 點陣圖與繁中「民國日期」地雷；誕生純向量 `Matplotlib -> PDF -> SVG -> EMF` 雙繪圖引擎。
+- **2026-11-22**：擴寬公式編號欄 `eqColSide = 720` 容納雙位數編號（如 `(4.15)`）；修補 BibTeX 機構作者、多位編者 `(Eds.)`、8 人截斷、`Advance online publication.`、SVG `orient="auto-start-reverse"` 自動改寫與相對指稱／章標題誤判。
+- **2026-11-27**：整合多行對齊公式環境（`aligned`/`align`/`split`/`gathered`/`gather`）檢查與首批 Go 單元測試（`check_test.go`）。
+- **2026-12-03**：實作 Word 量測驅動之跨頁三線表自動 `(續)` 切分、10 pt 緊密表格、`==最佳值==` 強調語法與現代清爽配色主題（`ocean`、`editorial`）。

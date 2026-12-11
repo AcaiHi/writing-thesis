@@ -1,0 +1,63 @@
+{
+  "skill": "writing-thesis",
+  "version": "1.1.0",
+  "date": "2026-12-11",
+  "environment": {
+    "os": "windows/amd64",
+    "cpu": "Intel Core i7-14700F",
+    "go": "go1.24.1",
+    "ci_matrix": ["ubuntu-latest", "windows-latest", "cross-compile-4-platforms"]
+  },
+  "hypotheses": [
+    {
+      "id": "H1",
+      "issue": "#1",
+      "pr": "#2",
+      "type": "Fix + Prune",
+      "summary": "Sync 6 doc-code contradictions (cross-page (續) split, eqColSide=720, ==best==, 10pt tables, 9 themes, stale watermark TODO), add --version and --strict-prose/--no-prose, remove hardcoded external paths",
+      "eval_method": "Regression & Consistency Tests + De-ID Zero-Leak Scan",
+      "baseline": "6 contradictions between references/*.md and Go engine; hardcoded MathType .eqp path; no --version or --strict-prose flag; personal names and private repo paths present",
+      "candidate": "0 doc-code contradictions; 0 de-identification leaks; env-var overrides + multi-path discovery verified; --version and --strict-prose/--no-prose verified in unit tests and dual-OS CI",
+      "decision": "Pass"
+    },
+    {
+      "id": "H2",
+      "issue": "#3",
+      "pr": "#4",
+      "type": "Extract",
+      "summary": "Add pure-Go thesisgen doctor [--json] tiered diagnostics (Tier 0/1/2) and extract 2,225-line Python plot script via //go:embed",
+      "eval_method": "Live Windows Tier 0/1/2 Verification + Python AST Validation + Cross-Platform Compile",
+      "baseline": "Missing external tools failed mid-build; 2,225-line Python script trapped inside raw Go string literal; pdftoppm lookup missed WinGet Poppler folder",
+      "candidate": "thesisgen doctor reports Tier 0/1/2 cleanly (text & JSON) including WinGet Poppler and WINWORD.EXE lock check; embed/plot_emf.py AST-validated; 4-platform cross-compile passes",
+      "decision": "Pass"
+    },
+    {
+      "id": "H3",
+      "issue": "#5",
+      "pr": "#6",
+      "type": "Extract",
+      "summary": "Add pure-Go regression test suite (cite, inline, cross-page table split, end-to-end pure OOXML build + destructive checkDoc, SVG/chart helpers) and 4 micro-benchmarks",
+      "eval_method": "go test -race -cover + Destructive Tampering Tests + Micro-Benchmarks",
+      "baseline": "Only 2 unit tests in check_test.go (116 lines); historical BibTeX and OOXML regressions untested",
+      "candidate": "11 test suites pass with -race on Ubuntu and Windows; statement coverage raised to 60.8% (>80% pure-Go core); destructive Calibri injection caught; 4 reproducible micro-benchmarks recorded",
+      "decision": "Pass"
+    },
+    {
+      "id": "H4",
+      "issue": "#7",
+      "pr": "#8",
+      "type": "Propose",
+      "summary": "Add bilingual actflow v1.1.0 architecture diagrams (0E/0W, 2x PNG), symmetrical bilingual READMEs, complete CHANGELOG, and 5-case eval suite",
+      "eval_method": "actflow --strict-uml 0E/0W + Visual PNG QA + Zero-Leak Scan",
+      "baseline": "No README, no CHANGELOG, no architecture diagrams, no evals/",
+      "candidate": "Bilingual actflow diagrams verified 0 errors / 0 warnings and visually inspected at 2x PNG; symmetrical README.md / README.en.md, CHANGELOG.md, and 5 eval scenarios shipped",
+      "decision": "Pass"
+    }
+  ],
+  "benchmarks": {
+    "BenchmarkParseInline": "6.29 us/op (10.5 KB, 84 allocs)",
+    "BenchmarkCiteFormatAPA": "160.3 us/op (259.1 KB, 705 allocs)",
+    "BenchmarkCheckSource": "820.4 us/op (1.27 MB, 2,957 allocs)",
+    "BenchmarkBuildPureOOXML": "5.63 ms/op (1.73 MB, 3,146 allocs)"
+  }
+}

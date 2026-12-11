@@ -1,0 +1,149 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="1068" viewBox="0 0 860 1068">
+<rect x="0" y="0" width="860" height="1068" fill="#FFFFFF"/>
+<title>writing-thesis (thesisgen) End-to-End Thesis Build &amp; Format Audit Architecture</title>
+
+<!-- Phase swimband fills -->
+<rect x="4" y="4" width="852" height="248" fill="#F8FAFC"/>
+<rect x="4" y="254" width="852" height="522.7" fill="#F0FDFA"/>
+<rect x="4" y="778.7" width="852" height="252" fill="#FFFBEB"/>
+<!-- Phase left accent bars -->
+<rect x="4" y="4" width="4" height="248" fill="#475569"/>
+<rect x="4" y="254" width="4" height="522.7" fill="#0D9488"/>
+<rect x="4" y="778.7" width="4" height="252" fill="#D97706"/>
+<!-- Phase dividers -->
+<g stroke="#E2E8F0" stroke-width="1">
+<line x1="4" y1="253" x2="856" y2="253"/>
+<line x1="4" y1="777.7" x2="856" y2="777.7"/>
+<line x1="4" y1="1031.7" x2="856" y2="1031.7"/>
+</g>
+
+<!-- Control flow edges -->
+<path d="M562 36 V48" stroke="#334155" stroke-width="1.2" fill="none"/>
+<path d="M562 102 V114" stroke="#334155" stroke-width="1.2" fill="none"/>
+<path d="M562 168 V180" stroke="#334155" stroke-width="1.2" fill="none"/>
+<path d="M562 234 V354" stroke="#334155" stroke-width="1.2" fill="none"/>
+<path d="M438 365 V397" stroke="#334155" stroke-width="1.2" fill="none"/>
+<path d="M438 451 V467" stroke="#334155" stroke-width="1.2" fill="none"/>
+<path d="M686 365 V397" stroke="#334155" stroke-width="1.2" fill="none"/>
+<path d="M686 451 V467" stroke="#334155" stroke-width="1.2" fill="none"/>
+<path d="M562 478 V509.7" stroke="#334155" stroke-width="1.2" fill="none"/>
+<path d="M548 593.7 H387.42 Q379.42 593.7 379.42 601.7 V627.7" stroke="#334155" stroke-width="1.2" fill="none"/>
+<path d="M379.42 681.7 V699.7 Q379.42 707.7 387.42 707.7 H545" stroke="#334155" stroke-width="1.2" fill="none"/>
+<path d="M576 593.7 H696.87 Q704.87 593.7 704.87 601.7 V627.7" stroke="#334155" stroke-width="1.2" fill="none"/>
+<path d="M704.87 681.7 V699.7 Q704.87 707.7 696.87 707.7 H579" stroke="#334155" stroke-width="1.2" fill="none"/>
+<path d="M562 563.7 V575.7" stroke="#334155" stroke-width="1.2" fill="none"/>
+<path d="M562 716.7 V728.7" stroke="#334155" stroke-width="1.2" fill="none"/>
+<path d="M562 758.7 V790.7" stroke="#334155" stroke-width="1.2" fill="none"/>
+<path d="M562 844.7 V856.7" stroke="#334155" stroke-width="1.2" fill="none"/>
+<path d="M562 910.7 V922.7" stroke="#334155" stroke-width="1.2" fill="none"/>
+<path d="M562 976.7 V988.7" stroke="#334155" stroke-width="1.2" fill="none"/>
+<polygon points="562,54 558.5,47 565.5,47" fill="#334155"/>
+<polygon points="562,120 558.5,113 565.5,113" fill="#334155"/>
+<polygon points="562,186 558.5,179 565.5,179" fill="#334155"/>
+<polygon points="562,360 558.5,353 565.5,353" fill="#334155"/>
+<polygon points="438,403 434.5,396 441.5,396" fill="#334155"/>
+<polygon points="438,473 434.5,466 441.5,466" fill="#334155"/>
+<polygon points="686,403 682.5,396 689.5,396" fill="#334155"/>
+<polygon points="686,473 682.5,466 689.5,466" fill="#334155"/>
+<polygon points="562,515.7 558.5,508.7 565.5,508.7" fill="#334155"/>
+<polygon points="379.42,633.7 375.92,626.7 382.92,626.7" fill="#334155"/>
+<polygon points="551,707.7 544,704.2 544,711.2" fill="#334155"/>
+<polygon points="704.87,633.7 701.37,626.7 708.37,626.7" fill="#334155"/>
+<polygon points="573,707.7 580,704.2 580,711.2" fill="#334155"/>
+<polygon points="562,581.7 558.5,574.7 565.5,574.7" fill="#334155"/>
+<polygon points="562,734.7 558.5,727.7 565.5,727.7" fill="#334155"/>
+<polygon points="562,796.7 558.5,789.7 565.5,789.7" fill="#334155"/>
+<polygon points="562,862.7 558.5,855.7 565.5,855.7" fill="#334155"/>
+<polygon points="562,928.7 558.5,921.7 565.5,921.7" fill="#334155"/>
+<polygon points="562,994.7 558.5,987.7 565.5,987.7" fill="#334155"/>
+
+<!-- Side rails -->
+<path d="M576 746.7 H828 Q836 746.7 836 738.7 V507.7 Q836 499.7 828 499.7 H568.5" stroke="#0D9488" stroke-width="1.8" fill="none"/>
+<polygon points="562,499.7 569.5,495.9 569.5,503.5" fill="#0D9488"/>
+
+<!-- UML nodes -->
+<circle cx="562" cy="29" r="7" fill="#0F172A"/>
+<rect x="453" y="54" width="218" height="48" rx="7" fill="#FFFFFF" stroke="#475569" stroke-width="1.4"/>
+<rect x="453" y="120" width="218" height="48" rx="7" fill="#FFFFFF" stroke="#475569" stroke-width="1.4"/>
+<rect x="453" y="186" width="218" height="48" rx="7" fill="#FFFFFF" stroke="#475569" stroke-width="1.4"/>
+<rect x="329" y="403" width="218" height="48" rx="7" fill="#FFFFFF" stroke="#0D9488" stroke-width="1.4"/>
+<rect x="577" y="403" width="218" height="48" rx="7" fill="#FFFFFF" stroke="#0D9488" stroke-width="1.4"/>
+<rect x="410" y="360" width="304" height="5" rx="2.5" fill="#0F172A"/>
+<rect x="410" y="473" width="304" height="5" rx="2.5" fill="#0F172A"/>
+<rect x="453" y="515.7" width="218" height="48" rx="7" fill="#FFFFFF" stroke="#0D9488" stroke-width="1.4"/>
+<rect x="270.42" y="633.7" width="218" height="48" rx="7" fill="#FFFFFF" stroke="#0D9488" stroke-width="1.4"/>
+<rect x="595.87" y="633.7" width="218" height="48" rx="7" fill="#FFFFFF" stroke="#0D9488" stroke-width="1.4"/>
+<polygon points="562,581.7 576,593.7 562,605.7 548,593.7" fill="#FFFFFF" stroke="#0D9488" stroke-width="1.4"/>
+<polygon points="562,734.7 576,746.7 562,758.7 548,746.7" fill="#FFFFFF" stroke="#0D9488" stroke-width="1.4"/>
+<rect x="453" y="796.7" width="218" height="48" rx="7" fill="#FFFFFF" stroke="#D97706" stroke-width="1.4"/>
+<rect x="453" y="862.7" width="218" height="48" rx="7" fill="#FFFFFF" stroke="#D97706" stroke-width="1.4"/>
+<rect x="453" y="928.7" width="218" height="48" rx="7" fill="#FFFFFF" stroke="#D97706" stroke-width="1.4"/>
+<circle cx="562" cy="1003.7" r="9" fill="#FFFFFF" stroke="#0F172A" stroke-width="1.4"/>
+<circle cx="562" cy="1003.7" r="5" fill="#0F172A"/>
+
+<!-- Merge nodes -->
+<polygon points="562,698.7 573,707.7 562,716.7 551,707.7" fill="#FFFFFF" stroke="#0D9488" stroke-width="1.4"/>
+
+<!-- Step labels -->
+<text x="562" y="74" text-anchor="middle" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="bold" fill="#0F172A">Run tiered environment check</text>
+<text x="562" y="90" text-anchor="middle" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="9" fill="#64748B">thesisgen doctor (Tier 0 / 1 / 2)</text>
+<text x="562" y="140" text-anchor="middle" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="bold" fill="#0F172A">Parse thesis sources &amp; BibTeX</text>
+<text x="562" y="156" text-anchor="middle" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="9" fill="#64748B">thesis.meta · refs.bib · *.md</text>
+<text x="562" y="206" text-anchor="middle" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="bold" fill="#0F172A">Run static source checker</text>
+<text x="562" y="222" text-anchor="middle" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="9" fill="#64748B">thesisgen check (refs &amp; prose)</text>
+<text x="438" y="423" text-anchor="middle" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="bold" fill="#0F172A">Compile vector charts</text>
+<text x="438" y="439" text-anchor="middle" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="9" fill="#64748B">13 types · 9 themes · EMF / Excel</text>
+<text x="686" y="423" text-anchor="middle" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="bold" fill="#0F172A">Build MathType &amp; Visio assets</text>
+<text x="686" y="439" text-anchor="middle" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="9" fill="#64748B">MathType 7 MTEF · safe SVG</text>
+<text x="562" y="535.7" text-anchor="middle" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="bold" fill="#0F172A">Assemble pure-OOXML DOCX</text>
+<text x="562" y="551.7" text-anchor="middle" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="9" fill="#64748B">18pt grid · step &amp; 3-line tables</text>
+<text x="379.42" y="653.7" text-anchor="middle" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="bold" fill="#0F172A">Emit pure-OOXML DOCX</text>
+<text x="379.42" y="669.7" text-anchor="middle" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="9" fill="#64748B">Linux / macOS / CI output</text>
+<text x="704.87" y="653.7" text-anchor="middle" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="bold" fill="#0F172A">Measure TOC &amp; split tables</text>
+<text x="704.87" y="669.7" text-anchor="middle" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="9" fill="#64748B">Read pages &amp; auto-split tables</text>
+<text x="562" y="816.7" text-anchor="middle" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="bold" fill="#0F172A">Export DOC &amp; vector PDF</text>
+<text x="562" y="832.7" text-anchor="middle" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="9" fill="#64748B">Upgrade previews &amp; verify drift</text>
+<text x="562" y="882.7" text-anchor="middle" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="bold" fill="#0F172A">Audit deliverable formatting</text>
+<text x="562" y="898.7" text-anchor="middle" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="9" fill="#64748B">thesisgen check &lt;doc&gt; (0 drift)</text>
+<text x="562" y="948.7" text-anchor="middle" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="bold" fill="#0F172A">Render PNG pages for QA</text>
+<text x="562" y="964.7" text-anchor="middle" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="9" fill="#64748B">thesisgen render &lt;pdf&gt; sign-off</text>
+
+<!-- Guard and branch labels -->
+<text x="572" y="353" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="10" font-weight="bold" fill="#0D9488">Prepare vector charts and OLE caches</text>
+<rect x="379.85" y="372" width="116.31" height="16" rx="3" fill="#F0FDFA"/>
+<text x="438" y="383.5" text-anchor="middle" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" fill="#334155">Charts (Dual Engine)</text>
+<rect x="627.37" y="372" width="117.26" height="16" rx="3" fill="#F0FDFA"/>
+<text x="686" y="383.5" text-anchor="middle" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" fill="#334155">Equations &amp; Diagrams</text>
+<text x="562" y="617.7" text-anchor="middle" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="10" fill="#0F172A">Windows &amp; Word available?</text>
+<text x="463.71" y="587.7" text-anchor="middle" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" fill="#0F172A">[Cross-platform / --no-word]</text>
+<text x="640.43" y="587.7" text-anchor="middle" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" fill="#0F172A">[Windows + Word COM]</text>
+<text x="540" y="750.2" text-anchor="end" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="10" fill="#0F172A">Pages &amp; table splits stable?</text>
+<text x="582" y="740.7" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" fill="#0F172A">[Re-layout (&lt;= 3 rounds)]</text>
+<text x="555" y="771.7" text-anchor="end" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" fill="#0F172A">[Converged]</text>
+<text x="704" y="759.7" text-anchor="middle" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" fill="#0D9488">Rebuild with measured pages &amp; breaks</text>
+
+<!-- Phase headers -->
+<text x="20" y="26" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="bold" fill="#475569">Phase 1: Tiered Pre-flight &amp; Source Static Check</text>
+<text x="20" y="41" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="10" fill="#64748B">Verify tiered dependencies and validate citations, labels, equations, and syntax</text>
+<text x="20" y="276" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="bold" fill="#0D9488">Phase 2: Asset Caching, Pure-OOXML Build &amp; Page Convergence</text>
+<text x="20" y="291" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="10" fill="#64748B">Build plain-text-appearance DOCX and converge pages &amp; table splits</text>
+<text x="20" y="800.7" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="bold" fill="#D97706">Phase 3: Multi-Format Export &amp; Deliverable Audit</text>
+<text x="20" y="815.7" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="10" fill="#64748B">Verify zero pagination drift between DOCX and DOC and audit format rules</text>
+
+<!-- Legend -->
+<circle cx="188.04" cy="1050.7" r="5" fill="#0F172A"/>
+<circle cx="205.04" cy="1050.7" r="6.5" fill="#FFFFFF" stroke="#0F172A" stroke-width="1.2"/>
+<circle cx="205.04" cy="1050.7" r="3.5" fill="#0F172A"/>
+<text x="219.04" y="1054.2" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" fill="#334155">Start / End</text>
+<rect x="296.99" y="1043.7" width="24" height="14" rx="4" fill="#FFFFFF" stroke="#334155" stroke-width="1.4"/>
+<text x="326.99" y="1054.2" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" fill="#334155">Activity</text>
+<polygon points="396.84,1043.7 405.84,1050.7 396.84,1057.7 387.84,1050.7" fill="#FFFFFF" stroke="#334155" stroke-width="1.4"/>
+<text x="411.84" y="1054.2" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" fill="#334155">Decision / Merge</text>
+<rect x="514.11" y="1048.45" width="24" height="4.5" rx="2" fill="#0F172A"/>
+<line x1="520.11" y1="1052.95" x2="520.11" y2="1057.7" stroke="#0F172A" stroke-width="1.1"/>
+<line x1="532.11" y1="1052.95" x2="532.11" y2="1057.7" stroke="#0F172A" stroke-width="1.1"/>
+<text x="544.11" y="1054.2" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" fill="#334155">Fork / Join</text>
+<line x1="619.97" y1="1050.7" x2="641.47" y2="1050.7" stroke="#0D9488" stroke-width="1.8"/>
+<polygon points="647.97,1050.7 640.47,1046.9 640.47,1054.5" fill="#0D9488"/>
+<text x="653.97" y="1054.2" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" fill="#334155">Loop</text>
+</svg>
