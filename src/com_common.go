@@ -55,10 +55,30 @@ type Finish struct {
 
 // wordFinish 由 docx 匯出 PDF、另存 .doc，再由 .doc 匯出 PDF，並回傳兩邊的分頁量測。
 
+// findPdftoppm 尋找 pdftoppm，依序檢查 PATH 與 pdftocairo 同層目錄（涵蓋 WinGet Poppler 套件路徑）。
+func findPdftoppm() (string, error) {
+	if p, err := exec.LookPath("pdftoppm"); err == nil {
+		return p, nil
+	}
+	if p2c, err := findPdftocairo(); err == nil {
+		for _, name := range []string{"pdftoppm.exe", "pdftoppm"} {
+			cand := filepath.Join(filepath.Dir(p2c), name)
+			if _, err := os.Stat(cand); err == nil {
+				return cand, nil
+			}
+		}
+	}
+	return "", fmt.Errorf("pdftoppm not found")
+}
+
 // renderPNG 以 pdftoppm 把 PDF 每頁轉成 PNG，檔名為 <pdf 主檔名>-p-<頁>.png。
 func renderPNG(pdf string, dpi int) error {
+	ppm, err := findPdftoppm()
+	if err != nil {
+		return err
+	}
 	base := pdf[:len(pdf)-len(filepath.Ext(pdf))]
-	cmd := exec.Command("pdftoppm", "-r", fmt.Sprint(dpi), "-png", pdf, base+"-p")
+	cmd := exec.Command(ppm, "-r", fmt.Sprint(dpi), "-png", pdf, base+"-p")
 	out, err := cmd.CombinedOutput()
 	if err != nil {
 		return fmt.Errorf("pdftoppm: %v %s", err, out)
