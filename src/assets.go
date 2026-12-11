@@ -36,19 +36,53 @@ func hashOf(s string) string {
 	return hex.EncodeToString(h[:])[:12]
 }
 
+// skillScript 依序探測配套自動化腳本：環境變數覆寫 -> 執行檔鄰近 scripts/ -> 常見 Agent skills 目錄。
 func skillScript(skill, script string) string {
-	home, _ := os.UserHomeDir()
-	candidates := []string{
-		filepath.Join(home, ".agents-hub", "skills", skill, "scripts", script),
-		filepath.Join(home, ".claude", "skills", skill, "scripts", script),
-		filepath.Join(home, ".gemini", "antigravity-cli", "skills", skill, "scripts", script),
+	envKey := "THESISGEN_" + strings.ToUpper(strings.ReplaceAll(strings.TrimPrefix(skill, "using-"), "-", "_")) + "_SCRIPT"
+	if p := strings.TrimSpace(os.Getenv(envKey)); p != "" {
+		return p
+	}
+	var candidates []string
+	if exe, err := os.Executable(); err == nil {
+		exeDir := filepath.Dir(exe)
+		candidates = append(candidates,
+			filepath.Join(exeDir, "..", "scripts", script),
+			filepath.Join(exeDir, "scripts", script),
+		)
+	}
+	if home, err := os.UserHomeDir(); err == nil && home != "" {
+		candidates = append(candidates,
+			filepath.Join(home, ".agents-hub", "skills", skill, "scripts", script),
+			filepath.Join(home, ".claude", "skills", skill, "scripts", script),
+			filepath.Join(home, ".gemini", "config", "skills", skill, "scripts", script),
+			filepath.Join(home, ".gemini", "antigravity-cli", "skills", skill, "scripts", script),
+		)
 	}
 	for _, p := range candidates {
 		if _, err := os.Stat(p); err == nil {
 			return p
 		}
 	}
-	return candidates[0]
+	if len(candidates) > 0 {
+		return candidates[0]
+	}
+	return script
+}
+
+// findMathTypePrefs 優先使用 MATHTYPE_PREFS 環境變數，否則自動探測常見 MathType 7 安裝路徑下的 Times+Symbol 12.eqp。
+func findMathTypePrefs() string {
+	if p := strings.TrimSpace(os.Getenv("MATHTYPE_PREFS")); p != "" {
+		return p
+	}
+	for _, cand := range []string{
+		`C:\Program Files (x86)\MathType\Preferences\Times+Symbol 12.eqp`,
+		`C:\Program Files\MathType\Preferences\Times+Symbol 12.eqp`,
+	} {
+		if _, err := os.Stat(cand); err == nil {
+			return cand
+		}
+	}
+	return ""
 }
 
 // mathTypeAssets 為每條複雜陳列公式取得 MathType 物件。結果以 LaTeX 的雜湊快取在 cache 目錄；
@@ -78,8 +112,11 @@ func mathTypeAssets(texs []string, cache string) (map[string]*OleAsset, error) {
 		}
 		container := filepath.Join(dir, "batch.docx")
 		os.Remove(container)
-		prefs := `C:\Program Files (x86)\MathType\Preferences\Times+Symbol 12.eqp`
-		cmd := exec.Command("python", skillScript("using-mathtype", "tex_to_mathtype.py"), container, "--file", list, "--prefs", prefs)
+		args := []string{skillScript("using-mathtype", "tex_to_mathtype.py"), container, "--file", list}
+		if prefs := findMathTypePrefs(); prefs != "" {
+			args = append(args, "--prefs", prefs)
+		}
+		cmd := exec.Command("python", args...)
 		cmd.Env = append(os.Environ(), "PYTHONIOENCODING=utf-8")
 		msg, err := cmd.CombinedOutput()
 		if err != nil {
@@ -360,8 +397,24 @@ func themePalette(theme string) chartPalette {
 			border:    []string{"914149", "425C7D", "608247", "A15F4A", "3B7A8A", "795682"},
 			textColor: []string{"914149", "425C7D", "608247", "A15F4A", "3B7A8A", "795682"},
 		}
+	case "ocean", "modern", "slate", "teal":
+		return chartPalette{
+			color:     []string{"0F766E", "2563EB", "64748B", "EA580C", "7C3AED", "0284C7"},
+			tint:      []string{"CCFBF1", "DBEAFE", "E2E8F0", "FFEDD5", "EDE9FE", "E0F2FE"},
+			band:      []string{"D5F5EE", "DFECFE", "E7EDF4", "FFF1DE", "F0ECFE", "E4F4FE"},
+			border:    []string{"115E59", "1D4ED8", "475569", "C2410C", "6D28D9", "0369A1"},
+			textColor: []string{"115E59", "1D4ED8", "334155", "C2410C", "6D28D9", "0369A1"},
+		}
+	case "editorial", "clean":
+		return chartPalette{
+			color:     []string{"1D4ED8", "0D9488", "64748B", "D97706", "7C3AED", "E11D48"},
+			tint:      []string{"DBEAFE", "CCFBF1", "E2E8F0", "FEF3C7", "EDE9FE", "FFE4E6"},
+			band:      []string{"DFECFE", "D5F5EE", "E7EDF4", "FEF5D1", "F0ECFE", "FFE8EA"},
+			border:    []string{"1E40AF", "0F766E", "475569", "B45309", "6D28D9", "BE123C"},
+			textColor: []string{"1E40AF", "0F766E", "334155", "B45309", "6D28D9", "BE123C"},
+		}
 	default:
-		// wu / crimson：本研究方法深紅主視覺，對照組為藏青、青綠、琥珀金、鋼藍、紫檀。
+		// classic / crimson：本研究方法深紅主視覺，對照組為藏青、青綠、琥珀金、鋼藍、紫檀。
 		return chartPalette{
 			color:     []string{"B2182B", "1F3A5F", "2A9D8F", "D99B26", "2C6FAC", "6D4C7D"},
 			tint:      []string{"F6DDDF", "DCE6F2", "DDF0ED", "FBF0D9", "E6F0FA", "EFEAF2"},

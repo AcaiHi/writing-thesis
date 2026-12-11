@@ -1,10 +1,11 @@
 // thesisgen 把論文原始檔（thesis.meta、Markdown 章節、refs.bib）組成純文字外觀的 Word 論文：
 // 以原始 OOXML 組出 docx，經 Word 量測目錄頁碼後另存 .doc 與 PDF，並檢查成品是否只用允許的 Word 功能。
 //
-//	thesisgen init   <src-dir>
-//	thesisgen build  <src-dir> [-o out-base] [--no-word] [--no-mathtype]
-//	thesisgen check  <file.doc|file.docx|src-dir>
-//	thesisgen render <file.pdf> [-r dpi]
+//	thesisgen init    <src-dir>
+//	thesisgen build   <src-dir> [-o out-base] [--cite apa|ieee] [--no-word] [--no-mathtype]
+//	thesisgen check   <file.doc|file.docx|src-dir> [--strict-prose] [--no-prose]
+//	thesisgen render  <file.pdf> [-r dpi]
+//	thesisgen version
 package main
 
 import (
@@ -19,18 +20,30 @@ var version = "dev"
 
 func usage() {
 	fmt.Fprintln(os.Stderr, `usage:
-  thesisgen init   <src-dir>                       write a starter source folder
-  thesisgen build  <src-dir> [-o out-base] [--no-word] [--no-mathtype]
-  thesisgen check  <file.doc|file.docx|src-dir>     report format violations
-  thesisgen render <file.pdf> [-r dpi]              PDF pages to PNG (pdftoppm)`)
+  thesisgen init    <src-dir>                                    write a starter source folder
+  thesisgen build   <src-dir> [-o out-base] [--cite apa|ieee] [--no-word] [--no-mathtype]
+  thesisgen check   <file.doc|file.docx|src-dir> [--strict-prose] [--no-prose]
+  thesisgen render  <file.pdf> [-r dpi]                          PDF pages to PNG (pdftoppm)
+  thesisgen version                                              print binary version`)
 	os.Exit(2)
 }
 
 func main() {
+	if len(os.Args) < 2 {
+		usage()
+	}
+	cmd := os.Args[1]
+	if cmd == "--version" || cmd == "-v" || cmd == "version" {
+		fmt.Printf("thesisgen %s\n", version)
+		return
+	}
+	if cmd == "-h" || cmd == "--help" || cmd == "help" {
+		usage()
+	}
 	if len(os.Args) < 3 {
 		usage()
 	}
-	cmd, arg := os.Args[1], os.Args[2]
+	arg := os.Args[2]
 	rest := os.Args[3:]
 	var err error
 	switch cmd {
@@ -58,9 +71,20 @@ func main() {
 		}
 		err = build(opt)
 	case "check":
+		var chkOpt checkSourceOpts
+		for _, f := range rest {
+			switch f {
+			case "--strict-prose":
+				chkOpt.strictProse = true
+			case "--no-prose":
+				chkOpt.noProse = true
+			default:
+				fail("unknown flag " + f)
+			}
+		}
 		var n int
 		if st, e := os.Stat(arg); e == nil && st.IsDir() {
-			n, err = checkSource(arg)
+			n, err = checkSourceWithOpts(arg, chkOpt)
 		} else {
 			n, err = checkDoc(arg)
 		}

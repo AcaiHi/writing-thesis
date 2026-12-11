@@ -15,7 +15,7 @@
 - 題名頁（英文）：`title_en`、`student_en`、`advisor_en`、`advisor_title_en`、`date_en`、`place_en`、`school_en`、`institute_en`、`degree_en`、`field_en`
 - 摘要與誌謝：`keywords_zh`（以全形分號 `；` 分隔）、`keywords_en`、`ack_sign`（以 `|` 分行）
 - 引用與書目：`cite`（預設 `apa`，可設 `ieee`；亦可由 CLI `--cite` 覆寫）、`etal`（`true` 啟用 APA et al. 規則）、`bib`（預設 `refs.bib`）
-- 圖表與其他：`chart_engine`（預設 `emf` 純向量繪圖引擎，設為 `excel` 則預設改產可雙擊編輯之 `Excel.Chart.8`）、`chart_theme`（全域預設圖表色系，預設 `classic`，可設 `bw`/`mono` 黑白印刷款、`nature`、`science`、`ieee`、`okabe`、`nord`）、`step_label`（覆寫頂層預設「步驟」前綴，選用）、`watermark`（校徽圖檔相對路徑，選用）
+- 圖表與其他：`chart_engine`（預設 `emf` 純向量繪圖引擎，設為 `excel` 則預設改產可雙擊編輯之 `Excel.Chart.8`）、`chart_theme`（全域預設圖表色系，預設 `classic`，共 9 套：`classic`、`bw`/`mono`、`nature`、`science`、`ieee`、`okabe`、`nord`、`ocean`/`modern`、`editorial`/`clean`）、`step_label`（覆寫頂層預設「步驟」前綴，選用）、`watermark`（校徽圖檔相對路徑，每頁置中自動套印褪色浮水印，選用）
 
 ## 章節區塊與行內語法總表
 
@@ -26,14 +26,14 @@
 | `# 緒論` / `## 研究背景` / `### 子題` | 第一章　緒論 / 1.1 研究背景 / 1.1.1 子題（編號由工具自動計算） |
 | 空行分隔的文字 | 內文段落：首行縮排 2 字、左右對齊、段落間一個空行 |
 | 同段接續文字（不取消分段，只取消首行縮排 2 字） | (1) 緊接在公式、清單、圖或表下方**不空行**直接寫文字，自動取消首行縮排；(2) 公式後以「其中」「式中」「上式中」開頭自動取消縮排；(3) 行首加 `: ` 或 `\noindent ` 可在保留原始檔空行時顯式取消首行縮排 |
-| `**粗體**` `*斜體*` `$x_{nds}$` | 粗體、斜體、行內打字公式（Times New Roman 斜體變數與上下標）；行內只能打字，`\sum`、`\frac`、`\sqrt`、`\tilde`、`\hat` 等需 MathType 的寫法會報錯，請改寫成文字或改用陳列公式 |
+| `**粗體**` `*斜體*` `==最佳值==` `$x_{nds}$` | 粗體、斜體、強調最佳值（粗斜體＋皇家寶石藍 `#1D4ED8`，若需字面等號請用 `\=` 跳脫）、行內打字公式（Times New Roman 斜體變數與上下標）；行內只能打字，`\sum`、`\frac`、`\sqrt`、`\tilde`、`\hat` 等需 MathType 的寫法會報錯，請改寫成文字或改用陳列公式 |
 | `$$ LaTeX $$ {#eq:鍵}` | 陳列公式：一列三欄無框線表，編號 `(章.序)`；簡單式打字，含分式、加總、根號等自動改用 MathType；支援 `aligned`/`align`/`align*`/`split`（每列至多一個 `&`）與 `gathered`/`gather`/`gather*` |
 | `步驟一：文字`（並支援縮排 `規則一：文字`） | 範本版 `(D+1)` 欄扁平無框線步驟表（詳見下節） |
 | `1. 文字` / `- 文字` | `(1)` 編號清單 / `•` 凸排清單（項目下可縮排接步驟表或公式） |
 | `![圖名](figures/x.svg){#fig:鍵}` | 嵌入向量圖（`.svg`/`.vsd` 轉無邊界 `Visio.Drawing.11`，SVG 中 Visio 不支援的 marker `orient="auto-start-reverse"` 與根節點百分比寬高會在轉檔前自動改寫；`.emf`/`.pdf` 轉純向量 EMF 嵌入，可用 `w=`/`h=` 設公分寬高），圖名置於圖下「`圖 章.序  圖名`」 |
-| `!chart[圖名](charts/x.csv){#fig:鍵 type=line ...}` | 單張統計圖表（預設 `engine=emf` 頂刊純向量繪圖，設 `engine=excel` 可切換為雙擊可編輯之 `Excel.Chart.8`；支援 13 大圖表類型與 7 大色系） |
+| `!chart[圖名](charts/x.csv){#fig:鍵 type=line ...}` | 單張統計圖表（預設 `engine=emf` 頂刊純向量繪圖，設 `engine=excel` 可切換為雙擊可編輯之 `Excel.Chart.8`；支援 13 大圖表類型與 9 大色系） |
 | `!charts[總圖名]{#fig:鍵 layout=2x2}` 接 `- 子標號 \| charts/x.csv \| ...` | 真多面板異質組合圖（`engine=emf` 採 `GridSpec` 單張純向量複合畫布，支援 `1+2`/`2+1`/`2x2`/`legend=shared`；`engine=excel` 維持無框線網格表） |
-| `Table: 表名 {#tbl:鍵}`（或 `表：表名 {#tbl:鍵}`）接 Markdown 表 | 三線表，表名置於表上「`表 章.序  表名`」，跨頁自動重複表頭；表頭首列 `<` 併入左格成群組（下加短線）；表頭與表身的 `<` 併入左格、`^` 與上格垂直合併（不跨越表頭線）；儲存格內 `<br>` 為格內換行 |
+| `Table: 表名 {#tbl:鍵}`（或 `表：表名 {#tbl:鍵 font=10}`）接 Markdown 表 | 三線表，表名置於表上「`表 章.序  表名`」，支援 `font=10`（10 pt 緊密排表，預設 12 pt）；跨頁時由 Word 量測自動切割並於續頁補上「`表 章.序  表名 (續)`」（初表與續表鎖定一致自然欄寬，跨切點 `^` 垂直合併格自動還原上格文字）；表頭首列 `<` 併入左格成群組（下加短線）；表頭與表身的 `<` 併入左格、`^` 與上格垂直合併（不跨越表頭線）；儲存格內 `<br>` 為格內換行 |
 | `[@鍵]` `[@a; @b]` `@鍵` | 括號引用 / 多筆引用 / 敘述引用；文末參考文獻表自動產生（僅列實際被引用者）；bib 寫法見下節 |
 | `@fig:鍵` `@tbl:鍵` `@eq:鍵` | 內文交叉參照：`圖 2.1` / `表 2.1` / `(2.1)` |
 
@@ -72,14 +72,16 @@
 單張圖表語法：`!chart[圖名](charts/x.csv){#fig:鍵 type=line theme=classic xlabel=".." ylabel=".." ...}`。
 
 支援兩套繪圖引擎切換（預設 `emf`）：
-- `engine=emf`（預設，可於 `thesis.meta` 設 `chart_engine: excel` 變更全域預設）：由 `Matplotlib + SciPy` 繪製頂刊級圖表並轉為 100% 純向量 EMF 嵌入 `.doc`，支援全部 13 大圖表類型、7 大主題色系、幾何預裁切局部放大鏡與真 `GridSpec` 多面板異質組合圖，惟在 Word 內為純向量圖不可雙擊開啟 Excel。
-- `engine=excel`：由 Go 直接組裝 DrawingML 並轉為 `Excel.Chart.8`（`.doc` 中雙擊可於 Excel 編輯數據，支援 `line`、`band`、`bar`、`hbar`、`box`、`combo`、`theme=`、`pattern=1` 與 `!charts` 網格）。
+- `engine=emf`（預設，可於 `thesis.meta` 設 `chart_engine: excel` 變更全域預設）：由 `Matplotlib + SciPy` 繪製頂刊級圖表並轉為 100% 純向量 EMF 嵌入 `.doc`，支援全部 13 大圖表類型、9 大主題色系、幾何預裁切局部放大鏡與真 `GridSpec` 多面板異質組合圖，惟在 Word 內為純向量圖不可雙擊開啟 Excel。
+- `engine=excel`：由 Go 直接組裝 DrawingML 並轉為 `Excel.Chart.8`（`.doc` 中雙擊可於 Excel 編輯數據，支援 `line`、`band`、`bar`、`hbar`、`box`、`combo`、9 套 `theme=`、`pattern=1` 與 `!charts` 網格）。
 
-可選主題色系（`theme=`，亦可於 `thesis.meta` 以 `chart_theme:` 設全域預設）：
-- `classic`（預設，經典深紅學術風：`#B2182B`＋藏青／青綠／琥珀金，四邊封閉黑框＋朝內刻度）。
+可選主題色系（`theme=`，共 9 套，亦可於 `thesis.meta` 以 `chart_theme:` 設全域預設）：
+- `classic`（預設，別名 `crimson`/`academic`/`default`，經典深紅學術風：`#B2182B`＋藏青／青綠／琥珀金，四邊封閉黑框＋朝內刻度）。
 - `bw`（別名 `mono`、`grayscale`、`print`，黑白印刷投稿款：高對比深炭黑／白／淺灰階層次，長條／堆疊／箱體／班表自動搭配 45° 純向量幾何網紋 `///`、`\\\`、`xxx`、`---`、`...` 與 `Greys` 熱力色階）。
 - `nature`（別名 `npg`）：Nature 系列配色，預設開放式 L 型雙軸外框（隱藏上／右框線、朝外刻度）。
 - `science`（別名 `aaas`）、`ieee`（IEEE 高對比）、`okabe`（Okabe-Ito 色盲友善）、`nord`（北歐極簡冷調，開放 L 框）。
+- `ocean`（別名 `modern`、`slate`、`teal`）：現代深青＋皇家藍清爽期刊配色，預設開放 L 框與淡灰水平格線。
+- `editorial`（別名 `clean`）：極簡皇家藍＋青綠編採視覺風格，預設實線與水平格線，適合多曲線收斂比較。
 
 十三類圖表類型（`type=`）與 CSV 慣例（第 1 數列固定為本研究方法）：
 
@@ -97,7 +99,7 @@
 12. `gantt`（別名 `schedule`，實務排班班表／甘特圖，限 `engine=emf`）：自動區分**排班班表矩陣**（`人員,D1..D7` 填入 `1..4` 或 `早/小夜/大夜/休`，可設 `labels=code|zh`）與**時段區間甘特條**（表頭含 `開始`/`結束` 或 `start`/`end` 欄，或設 `gantt_mode=interval`）。
 13. `cd`（Friedman-Nemenyi 臨界差異排名圖，限 `engine=emf`）：支援 `方法,rank` 加 `cd=`／`cliques=`，或直接輸入多列案例矩陣由 `scipy.stats.rankdata` 自動計算平均排名、Nemenyi CD 與無顯著差異粗黑橫槓。
 
-常用屬性鍵：`engine=emf|excel`、`theme=classic|bw|nature|science|ieee|okabe|nord`、`frame=box|l`、`hatches=0|1`、`xlabel`、`ylabel`、`y2label`、`y2cols`、`inset=1`（於 `line`/`band` 自動擷取後段 `58%–100%` 區間繪製不遮擋圖例且完全預裁切之局部放大鏡，可用 `inset_x="a,b"` 自訂）、`sig=1`、`best=min|max`、`delta=1`、`lollipop=1`、`percent=1`、`horizontal=1`、`legend=inset|top|shared|tr|tl|br|bl|none`、`ylog=1`、`ymin`/`ymax`、`xmin`/`xmax`、`yzero=1`、`stride=N`、`values=0|1`、`hline=數值`（配 `hlabel`）、`w`/`h`（公分）。
+常用屬性鍵：`engine=emf|excel`、`theme=classic|bw|nature|science|ieee|okabe|nord|ocean|editorial`、`frame=box|l`、`hatches=0|1`、`solid=0|1`、`xlabel`、`ylabel`、`y2label`、`y2cols`、`inset=1`（於 `line`/`band` 自動擷取後段 `58%–100%` 區間繪製不遮擋圖例且完全預裁切之局部放大鏡，可用 `inset_x="a,b"` 自訂）、`sig=1`、`best=min|max`、`delta=1`、`lollipop=1`、`percent=1`、`horizontal=1`、`legend=inset|top|shared|tr|tl|br|bl|none`、`ylog=1`、`ymin`/`ymax`、`xmin`/`xmax`、`yzero=1`、`stride=N`、`values=0|1`、`hline=數值`（配 `hlabel`）、`w`/`h`（公分）。
 
 真多面板組合圖語法（`engine=emf` 由 `GridSpec` 繪成單張 `15 cm` 純向量複合畫布，高度依列數自動最佳化）：
 - 支援網格 `cols=2|3` 或版面 `layout=2x2|1+2|2+1|1+3|3+1|1x2|1x3`，個別面板亦可設 `span=2` 橫跨兩欄；設 `legend=shared` 自動提取不重複圖例於整張圖頂端共用顯示。
