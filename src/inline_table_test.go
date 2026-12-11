@@ -1,0 +1,163 @@
+package main
+
+import (
+	"strings"
+	"testing"
+)
+
+type stubResolver struct {
+	refs map[string]string
+}
+
+func (s stubResolver) HasKey(k string) bool { return k == "k1" }
+func (s stubResolver) Cite(keys []string, narrative bool) (string, error) {
+	if narrative {
+		return "王小明 (2025)", nil
+	}
+	return "(王小明, 2025)", nil
+}
+func (s stubResolver) Ref(label string) (string, error) {
+	if v, ok := s.refs[label]; ok {
+		return v, nil
+	}
+	return "圖 1.1", nil
+}
+
+func TestParseInlineHighlightAndEscapes(t *testing.T) {
+	res := stubResolver{refs: map[string]string{"fig:arch": "圖 2.1", "eq:obj": "(2.1)"}}
+
+	// Highlight syntax ==best== produces bold+italic+#1D4ED8 and preserves * inside highlight
+	runs, errs := parseInline(`結果為 ==285.0*== 且公式為 a \= b`, res, Run{})
+	if len(errs) != 0 {
+		t.Fatalf("unexpected inline errors: %v", errs)
+	}
+	foundBest := false
+	for _, r := range runs {
+		if r.Text == "285.0*" {
+			foundBest = true
+			if !r.B || !r.I || r.Color != bestHighlightHex {
+				t.Errorf("highlight run style = {B:%v I:%v Color:%q}, want bold+italic+%s", r.B, r.I, r.Color, bestHighlightHex)
+			}
+		}
+	}
+	if !foundBest {
+		t.Fatalf("highlight run '285.0*' not found in %+v", runs)
+	}
+	joined := runsText(cjkSpace(runs))
+	if !strings.Contains(joined, "a = b") {
+		t.Errorf("escaped equals not restored: %q", joined)
+	}
+
+	// CJK directly before @fig: must not insert extra space ("如圖 2.1 所示")
+	runs2, errs2 := parseInline(`如 @fig:arch 所示，式 @eq:obj 成立。`, res, Run{})
+	if len(errs2) != 0 {
+		t.Fatalf("unexpected errors: %v", errs2)
+	}
+	txt2 := runsText(cjkSpace(runs2))
+	if !strings.Contains(txt2, "如圖 2.1 所示") {
+		t.Errorf("expected tight CJK+fig ref '如圖 2.1 所示', got %q", txt2)
+	}
+}
+
+func TestParseInlineMathValidation(t *testing.T) {
+	res := stubResolver{}
+	// Valid simple inline math
+	runs, errs := parseInline(`變數 $x_{i,j}^{2}$ 與 $\alpha_k$`, res, Run{})
+	if len(errs) != 0 || len(runs) == 0 {
+		t.Fatalf("simple inline math failed: runs=%+v errs=%v", runs, errs)
+	}
+	// Complex LaTeX commands must be rejected inline
+	for _, bad := range []string{`$\frac{1}{2}$`, `$\sum_{i=1}^n x_i$`, `$\tilde{x}$`, `$\hat{y}$`} {
+		if !mathIsComplex(strings.Trim(bad, "$")) {
+			t.Errorf("mathIsComplex(%q) = false, want true", bad)
+		}
+		_, errs := parseInline("測試 "+bad, res, Run{})
+		if len(errs) == 0 {
+			t.Errorf("expected inline error for complex math %q, got none", bad)
+		}
+	}
+}
+
+func TestEmitTableCrossPageSplitAndVerticalMergeRestore(t *testing.T) {
+	src := &Source{Meta: Meta{}, Bib: &Bib{entries: nil, byKey: map[string]*Entry{}, cited: map[string]bool{}}}
+	src.Bib.prepare("apa", false)
+	b := &builder{
+		src:        src,
+		noMT:       true,
+		dry:        true,
+		pages:      map[string]string{},
+		labels:     map[string]string{"tbl:res": "表 1.1"},
+		usedLabels: map[string]bool{},
+		tblBreaks:  map[string][]int{"tbl:res": {3}}, // split before row index 3 (2nd data row of Group A)
+	}
+
+	blk := Block{
+		Kind:     "table",
+		Label:    "tbl:res",
+		Text:     "各演算法測試結果比較",
+		HeadRows: 1,
+		Opts:     map[string]string{"font": "10"},
+		Rows: [][]string{
+			{"群組", "指標", "方法 A", "方法 B"},
+			{"大型案例", "平均成本", "==120.5*==", "135.2"},
+			{"^", "標準差", "1.2", "3.4"},
+			{"^", "求解時間 (s)", "4.5", "8.9"}, // row 3: crosses split point, "^" must restore to "大型案例"
+			{"中型案例", "平均成本", "==80.0*==", "84.1"},
+		},
+	}
+
+	var o out
+	capTxt := "表 1.1  各演算法測試結果比較"
+	capRuns := []Run{{Text: capTxt}}
+	b.emitTable(&o, "tbl:res", "表 1.1", "各演算法測試結果比較", capTxt, capRuns, blk)
+	xml := o.String()
+
+	if !strings.Contains(xml, "表 1.1  ") || !strings.Contains(xml, "各演算法測試結果比較 (續)") {
+		t.Fatalf("expected continuation caption '表 1.1  各演算法測試結果比較 (續)' in output XML")
+	}
+	if !strings.Contains(xml, `<w:br w:type="page"/>`) {
+		t.Fatalf("expected explicit page break before continuation table")
+	}
+	if !strings.Contains(xml, `w:val="20"`) {
+		t.Errorf("expected 10pt (sz=20) cell font size in output XML")
+	}
+	if !strings.Contains(xml, `w:val="`+bestHighlightHex+`"`) {
+		t.Errorf("expected highlight color %s in table cell", bestHighlightHex)
+	}
+	// Verify two separate <w:tbl> blocks with identical <w:tblGrid> column widths
+	parts := strings.Split(xml, "<w:tblGrid>")
+	if len(parts) != 3 {
+		t.Fatalf("expected 2 tables (initial + continuation), got %d tblGrid segments", len(parts)-1)
+	}
+	grid1 := strings.SplitN(parts[1], "</w:tblGrid>", 2)[0]
+	grid2 := strings.SplitN(parts[2], "</w:tblGrid>", 2)[0]
+	if grid1 != grid2 {
+		t.Errorf("continuation table column widths diverged:\n  grid1=%s\n  grid2=%s", grid1, grid2)
+	}
+	// Verify the restored group label "大型案例" appears inside the second (continuation) table
+	secondTable := parts[2]
+	if !strings.Contains(secondTable, "大型案例") {
+		t.Errorf("expected vertical-merge '^' on first row of continuation table to restore '大型案例'")
+	}
+}
+
+func TestApplyTableHits(t *testing.T) {
+	tracks := []tblTrack{{key: "tbl:t1", capText: "表 1.1  測試", headRows: 1}}
+	// Caption on page 2, header row on page 2, data rows 1..2 on page 2, data row 3 on page 3 -> split at row index 3
+	hits := []TableHit{{Key: "tbl:t1", CapPage: 2, RowPages: []int{2, 2, 2, 3, 3}}}
+	brks, changed := applyTableHits(nil, tracks, hits)
+	if !changed {
+		t.Fatalf("expected break change on cross-page table")
+	}
+	if len(brks["tbl:t1"]) != 1 || brks["tbl:t1"][0] != 3 {
+		t.Fatalf("expected split at row 3, got %v", brks["tbl:t1"])
+	}
+
+	// Caption orphaned on page 2 while first data row starts on page 3 -> lead break (0)
+	hitsOrphan := []TableHit{{Key: "tbl:t2", CapPage: 2, RowPages: []int{2, 3, 3}}}
+	tracks2 := []tblTrack{{key: "tbl:t2", capText: "表 1.2  孤立標題", headRows: 1}}
+	brks2, changed2 := applyTableHits(nil, tracks2, hitsOrphan)
+	if !changed2 || len(brks2["tbl:t2"]) != 1 || brks2["tbl:t2"][0] != 0 {
+		t.Fatalf("expected lead page break [0] for orphaned caption, got %v (changed=%v)", brks2["tbl:t2"], changed2)
+	}
+}
