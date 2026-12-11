@@ -1136,9 +1136,20 @@ func checkSpacerCols(probs *[]string, k Block) {
 	}
 }
 
-// checkSource 檢查原始檔：引用鍵不在 refs.bib、refs.bib 中從未被引用的文獻、未定義的交互參照、
-// 無法排版的行內公式、全形括號、相對指稱（上表／下圖）、圖表標題句尾句號、假雙欄空白分隔欄與孤兒圖表。
+type checkSourceOpts struct {
+	strictProse bool
+	noProse     bool
+}
+
+// checkSource 檢查原始檔（預設顯示中文散文警訊但不計入錯誤碼）。
 func checkSource(dir string) (int, error) {
+	return checkSourceWithOpts(dir, checkSourceOpts{})
+}
+
+// checkSourceWithOpts 檢查原始檔：引用鍵不在 refs.bib、refs.bib 中從未被引用的文獻、未定義的交互參照、
+// 無法排版的行內公式、全形括號、相對指稱（上表／下圖）、圖表標題句尾句號、假雙欄空白分隔欄與孤兒圖表。
+// 設定 strictProse 時，散文警訊亦會升格計入錯誤數並回傳非零結束碼；設定 noProse 時略過散文警訊。
+func checkSourceWithOpts(dir string, opts checkSourceOpts) (int, error) {
 	src, err := loadSource(dir)
 	if err != nil {
 		return 0, err
@@ -1169,7 +1180,7 @@ func checkSource(dir string) (int, error) {
 			case "para":
 				checkRelRefText(&probs, k.File, k.Line, k.Text)
 				checkHanGap(&probs, k.File, k.Line, k.Text)
-				if inChapter {
+				if inChapter && !opts.noProse {
 					if chapFile == "" {
 						chapFile = filepath.Base(k.File)
 					}
@@ -1211,7 +1222,7 @@ func checkSource(dir string) (int, error) {
 				}
 				checkRelRefText(&probs, k.File, ln, it.Text)
 				checkHanGap(&probs, k.File, ln, it.Text)
-				if inChapter {
+				if inChapter && !opts.noProse {
 					q, h := checkProseWarnings(&warns, k.File, ln, it.Text)
 					chapQuotes += q
 					chapHans += h
@@ -1226,12 +1237,18 @@ func checkSource(dir string) (int, error) {
 	for _, bl := range src.Chapters {
 		chapQuotes, chapHans, chapFile = 0, 0, ""
 		walk(bl, true)
-		if chapHans >= 500 {
+		if !opts.noProse && chapHans >= 500 {
 			density := float64(chapQuotes) * 1000.0 / float64(chapHans)
 			if density > 3.5 {
 				warns = append(warns, fmt.Sprintf("%s: quote density %.1f/1k chars (%d quotes); avoid overusing 「…」", chapFile, density, chapQuotes))
 			}
 		}
+	}
+	if opts.strictProse && len(warns) > 0 {
+		for _, w := range warns {
+			probs = append(probs, "prose: "+w)
+		}
+		warns = nil
 	}
 	for _, p := range probs {
 		fmt.Println("problem:", p)
