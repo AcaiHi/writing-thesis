@@ -47,6 +47,34 @@ func checkPythonModule(py, mod string) (bool, string) {
 	return true, strings.TrimSpace(string(out))
 }
 
+// checkCompanionCLIs 檢查外部原生配套 CLI（mathtype-cli、visio-cli）是否可透過環境變數覆寫或 PATH 取得。
+func checkCompanionCLIs() []DoctorCheck {
+	specs := []struct {
+		name   string
+		envKey string
+		skill  string
+		find   func() (string, error)
+	}{
+		{"CLI:mathtype-cli", "THESISGEN_MATHTYPE_BIN", "using-mathtype", findMathTypeCLI},
+		{"CLI:visio-cli", "THESISGEN_VISIO_BIN", "using-visio", findVisioCLI},
+	}
+	checks := make([]DoctorCheck, 0, len(specs))
+	for _, s := range specs {
+		if p, err := s.find(); err == nil {
+			checks = append(checks, DoctorCheck{Tier: "tier2", Name: s.name, Status: "ok", Detail: p})
+		} else {
+			checks = append(checks, DoctorCheck{
+				Tier:   "tier2",
+				Name:   s.name,
+				Status: "warn",
+				Detail: fmt.Sprintf("not found in PATH (%v)", err),
+				Fix:    fmt.Sprintf("Install %s onto PATH or set %s", s.skill, s.envKey),
+			})
+		}
+	}
+	return checks
+}
+
 func runDoctor() DoctorReport {
 	rep := DoctorReport{
 		Version:    version,

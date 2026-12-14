@@ -36,37 +36,26 @@ func hashOf(s string) string {
 	return hex.EncodeToString(h[:])[:12]
 }
 
-// skillScript 依序探測配套自動化腳本：環境變數覆寫 -> 執行檔鄰近 scripts/ -> 常見 Agent skills 目錄。
-func skillScript(skill, script string) string {
-	envKey := "THESISGEN_" + strings.ToUpper(strings.ReplaceAll(strings.TrimPrefix(skill, "using-"), "-", "_")) + "_SCRIPT"
+// findExternalCLI 依序解析配套原生 CLI：環境變數覆寫 -> PATH（exec.LookPath）。
+func findExternalCLI(envKey, binName string) (string, error) {
 	if p := strings.TrimSpace(os.Getenv(envKey)); p != "" {
-		return p
-	}
-	var candidates []string
-	if exe, err := os.Executable(); err == nil {
-		exeDir := filepath.Dir(exe)
-		candidates = append(candidates,
-			filepath.Join(exeDir, "..", "scripts", script),
-			filepath.Join(exeDir, "scripts", script),
-		)
-	}
-	if home, err := os.UserHomeDir(); err == nil && home != "" {
-		candidates = append(candidates,
-			filepath.Join(home, ".agents-hub", "skills", skill, "scripts", script),
-			filepath.Join(home, ".claude", "skills", skill, "scripts", script),
-			filepath.Join(home, ".gemini", "config", "skills", skill, "scripts", script),
-			filepath.Join(home, ".gemini", "antigravity-cli", "skills", skill, "scripts", script),
-		)
-	}
-	for _, p := range candidates {
-		if _, err := os.Stat(p); err == nil {
-			return p
+		if info, err := os.Stat(p); err == nil && !info.IsDir() {
+			return p, nil
 		}
+		if resolved, err := exec.LookPath(p); err == nil {
+			return resolved, nil
+		}
+		return "", fmt.Errorf("%s=%q not found", envKey, p)
 	}
-	if len(candidates) > 0 {
-		return candidates[0]
-	}
-	return script
+	return exec.LookPath(binName)
+}
+
+func findMathTypeCLI() (string, error) {
+	return findExternalCLI("THESISGEN_MATHTYPE_BIN", "mathtype-cli")
+}
+
+func findVisioCLI() (string, error) {
+	return findExternalCLI("THESISGEN_VISIO_BIN", "visio-cli")
 }
 
 // findMathTypePrefs 優先使用 MATHTYPE_PREFS 環境變數，否則自動探測常見 MathType 7 安裝路徑下的 Times+Symbol 12.eqp。
@@ -86,7 +75,7 @@ func findMathTypePrefs() string {
 }
 
 // mathTypeAssets 為每條複雜陳列公式取得 MathType 物件。結果以 LaTeX 的雜湊快取在 cache 目錄；
-// 缺少的公式一次批次交給 using-mathtype 的 tex_to_mathtype.py 產生，再從容器 docx 拆出物件。
+// 缺少的公式一次批次交給 PATH 上的 mathtype-cli（using-mathtype）產生，再從容器 docx 拆出物件。
 func mathTypeAssets(texs []string, cache string) (map[string]*OleAsset, error) {
 	out := map[string]*OleAsset{}
 	if len(texs) == 0 {
@@ -106,21 +95,24 @@ func mathTypeAssets(texs []string, cache string) (map[string]*OleAsset, error) {
 		}
 	}
 	if len(todo) > 0 {
+		mtBin, err := findMathTypeCLI()
+		if err != nil {
+			return nil, fmt.Errorf("mathtype-cli not found in PATH (install using-mathtype or set THESISGEN_MATHTYPE_BIN): %w", err)
+		}
 		list := filepath.Join(dir, "batch.txt")
 		if err := os.WriteFile(list, []byte(strings.Join(todo, "\n")+"\n"), 0o644); err != nil {
 			return nil, err
 		}
 		container := filepath.Join(dir, "batch.docx")
 		os.Remove(container)
-		args := []string{skillScript("using-mathtype", "tex_to_mathtype.py"), container, "--file", list}
+		args := []string{"build", container, "--file", list}
 		if prefs := findMathTypePrefs(); prefs != "" {
 			args = append(args, "--prefs", prefs)
 		}
-		cmd := exec.Command("python", args...)
-		cmd.Env = append(os.Environ(), "PYTHONIOENCODING=utf-8")
+		cmd := exec.Command(mtBin, args...)
 		msg, err := cmd.CombinedOutput()
 		if err != nil {
-			return nil, fmt.Errorf("tex_to_mathtype.py failed: %v\n%s", err, msg)
+			return nil, fmt.Errorf("mathtype-cli build failed: %v\n%s", err, msg)
 		}
 		objs, err := harvestOLE(container)
 		if err != nil {
@@ -271,7 +263,7 @@ func visioSafeSVG(svg string) (string, bool) {
 	return svg, changed
 }
 
-// visioAsset 把 .svg 或 .vsd 變成 Visio.Drawing.11 物件：SVG 先經 using-visio 的 svg_to_vsd.py 轉成無邊界 .vsd，
+// visioAsset 把 .svg 或 .vsd 變成 Visio.Drawing.11 物件：SVG 先經 PATH 上的 visio-cli（using-visio）轉成無邊界 .vsd，
 // 預覽 EMF 由 Visio 匯出，尺寸取自 EMF 標頭的 rclFrame（單位 0.01 mm）。
 func visioAsset(src, cache string) (*OleAsset, error) {
 	dir := filepath.Join(cache, "visio")
@@ -285,6 +277,10 @@ func visioAsset(src, cache string) (*OleAsset, error) {
 	if strings.EqualFold(filepath.Ext(src), ".svg") {
 		vsd = filepath.Join(dir, base+".vsd")
 		if _, err := os.Stat(vsd); err != nil {
+			visioBin, err := findVisioCLI()
+			if err != nil {
+				return nil, fmt.Errorf("visio-cli not found in PATH (install using-visio or set THESISGEN_VISIO_BIN): %w", err)
+			}
 			in := src
 			if fixed, changed := visioSafeSVG(string(data)); changed {
 				in = filepath.Join(dir, base+"-visio.svg")
@@ -292,10 +288,9 @@ func visioAsset(src, cache string) (*OleAsset, error) {
 					return nil, err
 				}
 			}
-			cmd := exec.Command("python", skillScript("using-visio", "svg_to_vsd.py"), absPath(in), absPath(vsd))
-			cmd.Env = append(os.Environ(), "PYTHONIOENCODING=utf-8")
+			cmd := exec.Command(visioBin, "convert", absPath(in), absPath(vsd))
 			if msg, err := cmd.CombinedOutput(); err != nil {
-				return nil, fmt.Errorf("svg_to_vsd.py failed: %v\n%s", err, msg)
+				return nil, fmt.Errorf("visio-cli convert failed: %v\n%s", err, msg)
 			}
 		}
 	}

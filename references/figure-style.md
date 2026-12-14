@@ -33,7 +33,7 @@
 - 一個標籤一個 `<text>`；上下標用 tspan 加 baseline-shift 與 font-size 7。
 - 格子用一個外框加一條內格線 path。第一個元素放整張白底 rect；寬度用 mm 標成最終大小（150mm 版心寬）。
 - 多面板圖畫在同一張 SVG，面板下方標「(a) 名稱」；整張只有一個「圖 X.Y  圖名」。
-- 工具以 using-visio 的 svg_to_vsd.py 轉 .vsd、Visio 匯出 EMF 預覽；顯示寬度超過版心時等比縮小。
+- 工具透過 `PATH` 呼叫 `using-visio` 的 `visio-cli`（`visio-cli convert`）轉無邊界 `.vsd`，再由 Visio 匯出 EMF 預覽；顯示寬度超過版心時等比縮小。
 
 ## 頂刊純向量繪圖引擎（預設 `engine=emf`，`plot_emf.go`）
 

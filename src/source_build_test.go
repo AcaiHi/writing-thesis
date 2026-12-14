@@ -6,6 +6,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 )
@@ -227,15 +228,97 @@ func TestSVGAndChartPureGoHelpers(t *testing.T) {
 }
 
 func TestDoctorAndEnvOverrides(t *testing.T) {
-	// Env var override for MathType prefs & scripts
-	t.Setenv("MATHTYPE_PREFS", "/custom/path/Times+Symbol 12.eqp")
-	if got := findMathTypePrefs(); got != "/custom/path/Times+Symbol 12.eqp" {
-		t.Errorf("findMathTypePrefs env override = %q", got)
+	exeExt := ""
+	if runtime.GOOS == "windows" {
+		exeExt = ".exe"
 	}
-	t.Setenv("THESISGEN_MATHTYPE_SCRIPT", "/custom/tex_to_mathtype.py")
-	if got := skillScript("using-mathtype", "tex_to_mathtype.py"); got != "/custom/tex_to_mathtype.py" {
-		t.Errorf("skillScript env override = %q", got)
-	}
+
+	t.Run("MathTypePrefsEnvOverride", func(t *testing.T) {
+		prefsPath := filepath.Join(t.TempDir(), "Times+Symbol 12.eqp")
+		t.Setenv("MATHTYPE_PREFS", prefsPath)
+		if got := findMathTypePrefs(); got != prefsPath {
+			t.Errorf("findMathTypePrefs env override = %q, want %q", got, prefsPath)
+		}
+	})
+
+	t.Run("CompanionCLIEnvOverride", func(t *testing.T) {
+		tmp := t.TempDir()
+		mtFake := filepath.Join(tmp, "custom-mathtype"+exeExt)
+		vsFake := filepath.Join(tmp, "custom-visio"+exeExt)
+		for _, p := range []string{mtFake, vsFake} {
+			if err := os.WriteFile(p, []byte("stub"), 0o755); err != nil {
+				t.Fatal(err)
+			}
+		}
+		t.Setenv("THESISGEN_MATHTYPE_BIN", mtFake)
+		t.Setenv("THESISGEN_VISIO_BIN", vsFake)
+
+		if got, err := findMathTypeCLI(); err != nil || got != mtFake {
+			t.Errorf("findMathTypeCLI() = (%q, %v), want (%q, nil)", got, err, mtFake)
+		}
+		if got, err := findVisioCLI(); err != nil || got != vsFake {
+			t.Errorf("findVisioCLI() = (%q, %v), want (%q, nil)", got, err, vsFake)
+		}
+		checks := checkCompanionCLIs()
+		if len(checks) != 2 {
+			t.Fatalf("expected 2 companion CLI checks, got %d", len(checks))
+		}
+		for _, c := range checks {
+			if c.Status != "ok" {
+				t.Errorf("check %s status = %q, want ok (detail=%q)", c.Name, c.Status, c.Detail)
+			}
+		}
+	})
+
+	t.Run("CompanionCLIPathDiscovery", func(t *testing.T) {
+		binDir := t.TempDir()
+		mtPath := filepath.Join(binDir, "mathtype-cli"+exeExt)
+		vsPath := filepath.Join(binDir, "visio-cli"+exeExt)
+		for _, p := range []string{mtPath, vsPath} {
+			if err := os.WriteFile(p, []byte("stub"), 0o755); err != nil {
+				t.Fatal(err)
+			}
+		}
+		t.Setenv("THESISGEN_MATHTYPE_BIN", "")
+		t.Setenv("THESISGEN_VISIO_BIN", "")
+		t.Setenv("PATH", binDir)
+
+		gotMT, err := findMathTypeCLI()
+		if err != nil || !strings.EqualFold(filepath.Clean(gotMT), filepath.Clean(mtPath)) {
+			t.Errorf("findMathTypeCLI() via PATH = (%q, %v), want %q", gotMT, err, mtPath)
+		}
+		gotVS, err := findVisioCLI()
+		if err != nil || !strings.EqualFold(filepath.Clean(gotVS), filepath.Clean(vsPath)) {
+			t.Errorf("findVisioCLI() via PATH = (%q, %v), want %q", gotVS, err, vsPath)
+		}
+		for _, c := range checkCompanionCLIs() {
+			if c.Status != "ok" {
+				t.Errorf("check %s via PATH status = %q, want ok", c.Name, c.Status)
+			}
+		}
+	})
+
+	t.Run("CompanionCLIMissingWarns", func(t *testing.T) {
+		emptyDir := t.TempDir()
+		t.Setenv("THESISGEN_MATHTYPE_BIN", filepath.Join(emptyDir, "nonexistent-mathtype"))
+		t.Setenv("THESISGEN_VISIO_BIN", "")
+		t.Setenv("PATH", emptyDir)
+
+		if _, err := findMathTypeCLI(); err == nil {
+			t.Errorf("expected error for nonexistent THESISGEN_MATHTYPE_BIN")
+		}
+		if _, err := findVisioCLI(); err == nil {
+			t.Errorf("expected error for missing visio-cli on empty PATH")
+		}
+		for _, c := range checkCompanionCLIs() {
+			if c.Status != "warn" {
+				t.Errorf("check %s status = %q, want warn", c.Name, c.Status)
+			}
+			if !strings.Contains(c.Fix, "PATH") {
+				t.Errorf("check %s fix = %q, expected PATH guidance", c.Name, c.Fix)
+			}
+		}
+	})
 
 	// Tier 0 must always be ready on every platform
 	rep := runDoctor()

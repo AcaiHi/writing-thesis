@@ -17,13 +17,9 @@ description: >
 
 作者專注撰寫內容，格式規則全部寫在原生 Go 編譯器 `thesisgen` 與靜態／成品檢查器裡。原始碼位於 `src/`（零外部 Go module 依賴），直接呼叫已編譯的執行檔即可，無須讀取原始碼。
 
-## 執行檔位置（勿用相對路徑 `bin/thesisgen.exe`）
+## 執行環境與指令前置
 
-代理人的工作目錄通常位於論文專案目錄而非本技能目錄，請一律使用完整路徑呼叫：
-- **PowerShell (Windows)**：`$EXE = "$HOME\.agents-hub\skills\writing-thesis\bin\thesisgen.exe"`（若未安裝 `.agents-hub`，改用 `"$HOME\.claude\skills\writing-thesis\bin\thesisgen.exe"`）
-- **Bash / macOS / Linux**：`EXE="$HOME/.claude/skills/writing-thesis/bin/thesisgen"`
-
-若本機尚無編譯檔，於本技能 `src/` 目錄執行 `go build -ldflags "-s -w" -o ../bin/thesisgen .`（Windows 為 `../bin/thesisgen.exe`）。
+直接透過 `PATH` 呼叫 `thesisgen`（請勿假設特定本機資料夾或相對路徑 `bin/thesisgen`）。可從 GitHub Releases 下載對應平台執行檔並放進系統 `PATH`，或於本技能 `src/` 目錄執行 `go build -ldflags "-s -w" -o thesisgen .`（Windows 為 `thesisgen.exe`）後加入 `PATH`。
 
 ## 原始檔目錄結構
 
@@ -58,7 +54,7 @@ thesisgen version                                            列印二進位檔�
 
 - **Tier 0（跨平台零依賴：`--no-word --no-mathtype`）**：Windows / macOS / Linux 皆可直接執行 `init`、`check <src>`、`build --no-word --no-mathtype` 產出純 OOXML `.docx`。
 - **Tier 1（純向量統計圖與 PDF 驗收）**：Python（`matplotlib`、`scipy`、`numpy`）、Poppler（`pdftocairo`、`pdftoppm`）、LibreOffice（`soffice`）。
-- **Tier 2（Windows 完整 `.doc`、頁碼收斂與 OLE 物件）**：Microsoft Word、Microsoft Excel（`engine=excel`）、MathType 7（可設 `MATHTYPE_PREFS` 環境變數指定 `.eqp`）、Microsoft Visio（`.svg`/`.vsd` 嵌圖）及對應腳本（可設 `THESISGEN_MATHTYPE_SCRIPT` / `THESISGEN_VISIO_SCRIPT` 覆寫）。
+- **Tier 2（Windows 完整 `.doc`、頁碼收斂與 OLE 物件）**：Microsoft Word、Microsoft Excel（`engine=excel`）、MathType 7（可設 `MATHTYPE_PREFS` 環境變數指定 `.eqp`）、Microsoft Visio（`.svg`/`.vsd` 嵌圖），以及位於 `PATH` 的原生配套 CLI：`mathtype-cli`（`using-mathtype`，可設 `THESISGEN_MATHTYPE_BIN` 覆寫）與 `visio-cli`（`using-visio`，可設 `THESISGEN_VISIO_BIN` 覆寫）。
 - Word 檔被開啟佔用時另存會失敗，只回報並請使用者關閉，不要強制結束 Word 進程。
 
 ## 工作流程

@@ -4,7 +4,6 @@ package main
 
 import (
 	"fmt"
-	"os"
 	"os/exec"
 	"strings"
 )
@@ -76,23 +75,7 @@ func doctorTier2() ([]DoctorCheck, bool) {
 		})
 	}
 
-	for _, pair := range [][2]string{
-		{"using-mathtype", "tex_to_mathtype.py"},
-		{"using-visio", "svg_to_vsd.py"},
-	} {
-		p := skillScript(pair[0], pair[1])
-		if _, err := os.Stat(p); err == nil {
-			checks = append(checks, DoctorCheck{Tier: "tier2", Name: "Script:" + pair[1], Status: "ok", Detail: p})
-		} else {
-			checks = append(checks, DoctorCheck{
-				Tier:   "tier2",
-				Name:   "Script:" + pair[1],
-				Status: "warn",
-				Detail: "not found (" + p + ")",
-				Fix:    fmt.Sprintf("Install companion skill %s or set env override", pair[0]),
-			})
-		}
-	}
+	checks = append(checks, checkCompanionCLIs()...)
 
 	if pids := runningWordPIDs(); len(pids) > 0 {
 		checks = append(checks, DoctorCheck{
