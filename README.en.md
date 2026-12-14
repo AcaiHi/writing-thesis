@@ -57,7 +57,7 @@ You do not need every external tool installed to start writing. Run `thesisgen d
 |---|---|---|---|
 | **Tier 0** | `init`, `check <src>`, `build --no-word --no-mathtype` (pure OOXML `.docx`) | **None** (single `thesisgen` binary) | Windows / macOS / Linux / CI |
 | **Tier 1** | 13 vector chart types (`engine=emf`), external `.pdf` vector embedding, `render` PNG QA | Python 3.9+ (`matplotlib`, `scipy`, `numpy`), Poppler (`pdftocairo`, `pdftoppm`), LibreOffice (`soffice`) | Windows / macOS / Linux |
-| **Tier 2** | Real TOC page convergence, cross-page `(續)` table splitting, `.doc` & vector PDF export, MathType 7 equations, borderless Visio `.vsd`, editable `Excel.Chart.8` | Microsoft Word (required for `.doc`/pages), Excel / MathType 7 / Visio (optional as needed), configurable via `MATHTYPE_PREFS`, `THESISGEN_MATHTYPE_SCRIPT`, `THESISGEN_VISIO_SCRIPT` | Windows |
+| **Tier 2** | Real TOC page convergence, cross-page `(續)` table splitting, `.doc` & vector PDF export, MathType 7 equations, borderless Visio `.vsd`, editable `Excel.Chart.8` | Microsoft Word (required for `.doc`/pages), Excel / MathType 7 / Visio (optional as needed), plus `mathtype-cli` and `visio-cli` on `PATH` (configurable via `MATHTYPE_PREFS`, `THESISGEN_MATHTYPE_BIN`, `THESISGEN_VISIO_BIN`) | Windows |
 
 ---
 
@@ -157,7 +157,7 @@ go build -ldflags "-s -w" -o ../bin/thesisgen .
 
 ### Install as an Agent Skill (Claude Code / Antigravity / Codex)
 
-Place or symlink this repository under `~/.claude/skills/writing-thesis` (or `~/.agents-hub/skills/writing-thesis`) with the compiled binary at `bin/thesisgen` (or `bin/thesisgen.exe`).
+Place or symlink this repository in your Agent skills directory (e.g., `~/.claude/skills/writing-thesis`) and add `thesisgen` (or `thesisgen.exe`) to your system `PATH`. For MathType equations and SVG-to-Visio conversion, also install `mathtype-cli` and `visio-cli` onto `PATH`.
 
 ---
 

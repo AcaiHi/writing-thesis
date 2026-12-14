@@ -4,6 +4,17 @@
 
 ---
 
+## [1.1.1] - 2026-12-14
+
+徹底解除外部技能資料夾與舊 Python 腳本耦合，全面升級為純 `PATH` 原生 CLI 契約並接入 `AcaiHi/skill-ci` Hygiene Gate（#9）。
+
+### Changed
+- **解耦跨技能外部工具呼叫（`src/assets.go`、`src/doctor.go`、`src/doctor_windows.go`）**：移除掃描本機 Agent 目錄呼叫跨技能 Python 腳本的 `skillScript()`；MathType 公式批次轉檔改透過 `PATH` 呼叫 `mathtype-cli build <out> --file <list>`（支援 `THESISGEN_MATHTYPE_BIN` 覆寫），SVG 轉無邊界 `.vsd` 改透過 `PATH` 呼叫 `visio-cli convert <in> <out>`（支援 `THESISGEN_VISIO_BIN` 覆寫）。
+- **環境診斷升級與單元測試補齊**：`thesisgen doctor` 的 Tier 2 檢查改為驗證 `CLI:mathtype-cli` 與 `CLI:visio-cli` 於 `PATH` 或覆寫環境變數之可用性，並於 `src/source_build_test.go` 補齊 `t.TempDir()` 隔離之環境變數覆寫、`PATH` 探測與缺檔降級測試。
+- **文件純 `PATH` 契約與 CI 衛生閘門**：更新 `SKILL.md`、`README.md`、`README.en.md`、`references/figure-style.md`、`evals/evals.json` 移除任何特定技能中樞路徑假設與舊腳本引用，並於 `.github/workflows/ci.yml` 接入 `AcaiHi/skill-ci/.github/workflows/skill-hygiene.yml@v1`。
+
+---
+
 ## [1.1.0] - 2026-12-11
 
 完成全面去敏獨立開源化、修正 6 處文件與程式碼漂移、新增分級環境診斷與 `//go:embed` 繪圖模組拆分、補齊純 Go 核心回歸測試與效能微基準，並補全雙語文件與 `actflow` 純向量架構圖（#1、#2、#3、#4、#5、#6、#7、#8）。

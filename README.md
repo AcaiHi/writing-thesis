@@ -57,7 +57,7 @@
 |---|---|---|---|
 | **Tier 0** | `init`、`check <src>`、`build --no-word --no-mathtype`（產出純 OOXML `.docx`） | **零依賴**（僅單一 `thesisgen` 執行檔） | Windows / macOS / Linux / CI |
 | **Tier 1** | 13 類純向量統計圖表（`engine=emf`）、外部 `.pdf` 向量嵌圖與 `render` 轉圖驗收 | Python 3.9+（`matplotlib`、`scipy`、`numpy`）、Poppler（`pdftocairo`、`pdftoppm`）、LibreOffice（`soffice`） | Windows / macOS / Linux |
-| **Tier 2** | 真實頁碼目錄收斂、跨頁 `(續)` 自動切表、`.doc` 另存與純向量 PDF、MathType 7 公式、無邊界 Visio `.vsd`、原生 `Excel.Chart.8` | Microsoft Word（必選）、Excel / MathType 7 / Visio（按需選配）及對應腳本（可用 `MATHTYPE_PREFS`、`THESISGEN_MATHTYPE_SCRIPT`、`THESISGEN_VISIO_SCRIPT` 覆寫路徑） | Windows |
+| **Tier 2** | 真實頁碼目錄收斂、跨頁 `(續)` 自動切表、`.doc` 另存與純向量 PDF、MathType 7 公式、無邊界 Visio `.vsd`、原生 `Excel.Chart.8` | Microsoft Word（必選）、Excel / MathType 7 / Visio（按需選配）及 `PATH` 上的 `mathtype-cli` / `visio-cli`（可用 `MATHTYPE_PREFS`、`THESISGEN_MATHTYPE_BIN`、`THESISGEN_VISIO_BIN` 覆寫） | Windows |
 
 ---
 
@@ -177,7 +177,7 @@ go build -ldflags "-s -w" -o ../bin/thesisgen .
 
 ### 作為 Agent Skill 安裝（Claude Code / Antigravity / Codex）
 
-將本專案目錄放進（或建立 Junction／Symlink 至）`~/.claude/skills/writing-thesis`（或 `~/.agents-hub/skills/writing-thesis`），並把編譯好的 `thesisgen`／`thesisgen.exe` 放於 `bin/` 下即可。
+將本專案放進你的 Agent 技能目錄（例如 `~/.claude/skills/writing-thesis`），並將下載或編譯的 `thesisgen`（Windows 為 `thesisgen.exe`）加入系統 `PATH` 即可；若需 MathType 公式或 SVG 轉無邊界 Visio，一併將 `mathtype-cli` 與 `visio-cli` 加入 `PATH`。
 
 ---
 

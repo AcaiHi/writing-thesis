@@ -4,9 +4,9 @@
     "skills": ["writing-thesis"],
     "query": "請幫我建立一份碩士論文專案目錄，寫入一章含三線表、巢狀步驟表與 APA6 引用的草稿，並在不開 Word 的情況下編譯與靜態檢查。",
     "files": [],
-    "gap_without_skill": "Fresh agent tries to use python-docx or Pandoc with Word heading styles and paragraph spacing instead of thesisgen's zero-style pure-OOXML pipeline, or fails to invoke thesisgen with full binary path and --no-word --no-mathtype.",
+    "gap_without_skill": "Fresh agent tries to use python-docx or Pandoc with Word heading styles and paragraph spacing instead of thesisgen's zero-style pure-OOXML pipeline, or fails to invoke thesisgen via PATH with --no-word --no-mathtype.",
     "expected_behavior": [
-      "Runs thesisgen doctor or thesisgen init <src> using full binary path (not bare relative bin/thesisgen.exe)",
+      "Runs thesisgen doctor or thesisgen init <src> directly via PATH",
       "Writes valid thesis.meta, refs.bib, and chapters/01-*.md following chapter-syntax.md (nested steps, three-line table, APA6 [@key])",
       "Runs thesisgen check <src> to 0 problem(s), then thesisgen build <src> --no-word --no-mathtype",
       "Verifies the generated .docx with thesisgen check <out>.docx to 0 violation(s)"
