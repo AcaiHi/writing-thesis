@@ -41,7 +41,7 @@ description: >
 thesisgen init    <src>                                      建立起手原始檔（不覆寫既有檔）
 thesisgen check   <src> [--strict-prose] [--no-prose]        靜態檢查原始檔（引用、標籤、孤兒圖表、相對指稱、行內公式、MathType 環境與可選散文警訊）
 thesisgen build   <src> [-o 輸出主檔名] [--cite apa|ieee] [--no-word] [--no-mathtype]
-thesisgen check   <檔.doc|檔.docx>                           成品格式檢查（Normal 樣式、字型與分區字級、無段距、跨頁續表、編號連續）
+thesisgen check   <檔.doc|檔.docx|檔.pdf>                     成品格式檢查（Normal 樣式、字型與分區字級、無段距、跨頁續表、編號連續，並對同目錄或指定 .pdf 檢測短尾行與頁面留白版面警訊）
 thesisgen render  <檔.pdf> [-r dpi]                          每頁轉 PNG（pdftoppm）
 thesisgen doctor  [--json]                                   分級檢查本機環境就緒狀態（Tier 0/1/2）
 thesisgen version                                            列印二進位檔版本（亦支援 --version / -v）
@@ -53,7 +53,7 @@ thesisgen version                                            列印二進位檔�
 ## 分級依賴
 
 - **Tier 0（跨平台零依賴：`--no-word --no-mathtype`）**：Windows / macOS / Linux 皆可直接執行 `init`、`check <src>`、`build --no-word --no-mathtype` 產出純 OOXML `.docx`。
-- **Tier 1（純向量統計圖與 PDF 驗收）**：Python（`matplotlib`、`scipy`、`numpy`）、Poppler（`pdftocairo`、`pdftoppm`）、LibreOffice（`soffice`）。
+- **Tier 1（純向量統計圖與 PDF 驗收）**：Python（`matplotlib`、`scipy`、`numpy`）、Poppler（`pdftocairo`、`pdftoppm`、`pdftotext`）、LibreOffice（`soffice`）。
 - **Tier 2（Windows 完整 `.doc`、頁碼收斂與 OLE 物件）**：Microsoft Word、Microsoft Excel（`engine=excel`）、MathType 7（可設 `MATHTYPE_PREFS` 環境變數指定 `.eqp`）、Microsoft Visio（`.svg`/`.vsd` 嵌圖），以及位於 `PATH` 的原生配套 CLI：`mathtype-cli`（`using-mathtype`，可設 `THESISGEN_MATHTYPE_BIN` 覆寫）與 `visio-cli`（`using-visio`，可設 `THESISGEN_VISIO_BIN` 覆寫）。
 - Word 檔被開啟佔用時另存會失敗，只回報並請使用者關閉，不要強制結束 Word 進程。
 
@@ -68,7 +68,7 @@ thesisgen version                                            列印二進位檔�
 - [ ] 3. 撰寫與繪圖：依 references/chapter-syntax.md 與 references/figure-style.md 分節撰寫與製作圖表
 - [ ] 4. 靜態前置檢查：執行 thesisgen check <src>（必要時加 --strict-prose）修至 0 problem(s)
 - [ ] 5. 獨立審稿（選用）：重要定稿前以空白上下文檢視結構、符號與語言一致性，經使用者裁決後定點修正
-- [ ] 6. 建置與成品檢查：執行 thesisgen build <src>（確認 docx 與 .doc 頁數與標題頁碼 0 差異），再執行 thesisgen check <輸出>.doc 修至 0 violation(s)
+- [ ] 6. 建置與成品檢查：執行 thesisgen build <src>（確認 docx 與 .doc 頁數與標題頁碼 0 差異），再執行 thesisgen check <輸出>.doc 修至 0 violation(s)，並依 PDF 版面警訊（短尾行、頁面留白 >20%）重排圖表位置或微調段落文字
 - [ ] 7. 視覺驗收與交付：執行 thesisgen render <輸出>.pdf 抽看封面、目錄、圖表、公式與步驟頁，確認無壓線、無溢框、無跨頁孤立圖說後交付
 ```
 

@@ -619,6 +619,22 @@ func (c *checker) checkTable(t *Node, where string) {
 
 // checkDoc 檢查 .doc 或 .docx 成品；.doc 先經 Word 另存成暫存 docx。
 func checkDoc(path string) (int, error) {
+	if strings.EqualFold(filepath.Ext(path), ".pdf") {
+		layoutWarns, err := checkCompanionPDFLayout(path)
+		if err != nil {
+			return 0, err
+		}
+		for _, w := range layoutWarns {
+			fmt.Fprintln(os.Stderr, "warning:", w)
+		}
+		if len(layoutWarns) > 0 {
+			fmt.Printf("check: 0 violation(s), %d layout warning(s) in %s\n", len(layoutWarns), path)
+		} else {
+			fmt.Printf("check: 0 violation(s) in %s\n", path)
+		}
+		return 0, nil
+	}
+	origPath := path
 	var pageSplits []string
 	if strings.EqualFold(filepath.Ext(path), ".doc") {
 		dir, err := os.MkdirTemp("", "thesisgen-chk")
@@ -816,7 +832,15 @@ func checkDoc(path string) (int, error) {
 	for _, p := range c.probs {
 		fmt.Println("violation:", p)
 	}
-	fmt.Printf("check: %d violation(s) in %s\n", len(c.probs), path)
+	layoutWarns, _ := checkCompanionPDFLayout(origPath)
+	for _, w := range layoutWarns {
+		fmt.Fprintln(os.Stderr, "warning:", w)
+	}
+	if len(layoutWarns) > 0 {
+		fmt.Printf("check: %d violation(s), %d layout warning(s) in %s\n", len(c.probs), len(layoutWarns), origPath)
+	} else {
+		fmt.Printf("check: %d violation(s) in %s\n", len(c.probs), origPath)
+	}
 	return len(c.probs), nil
 }
 

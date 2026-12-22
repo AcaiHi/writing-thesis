@@ -1,0 +1,80 @@
+package main
+
+import (
+	"strings"
+	"testing"
+)
+
+func TestAnalyzeLayoutWarnings(t *testing.T) {
+	sampleXHTML := `<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"><body><doc>
+  <page width="595.32" height="841.92">
+    <flow><block xMin="153" yMin="122" xMax="441" yMax="158">
+      <line xMin="153" yMin="122" xMax="441" yMax="158"><word xMin="153" yMin="122" xMax="441" yMax="158">目錄</word></line>
+    </block></flow>
+  </page>
+  <page width="595.32" height="841.92">
+    <flow>
+      <block xMin="220" yMin="116" xMax="375" yMax="138">
+        <line xMin="220" yMin="116" xMax="375" yMax="138"><word xMin="220" yMin="116" xMax="375" yMax="138">第一章　實驗結果與分析</word></line>
+      </block>
+      <block xMin="85.1" yMin="170" xMax="510.3" yMax="206">
+        <line xMin="109.1" yMin="170" xMax="510.3" yMax="182"><word xMin="109.1" yMin="170" xMax="510.3" yMax="182">本章於標準基準題庫上執行完整實證測試以檢驗演算法之排班品質</word></line>
+        <line xMin="85.1" yMin="188" xMax="121.1" yMax="200"><word xMin="85.1" yMin="188" xMax="121.1" yMax="200">之值。</word></line>
+      </block>
+      <block xMin="295" yMin="746" xMax="302" yMax="757">
+        <line xMin="295" yMin="746" xMax="302" yMax="757"><word xMin="295" yMin="746" xMax="302" yMax="757">1</word></line>
+      </block>
+    </flow>
+  </page>
+  <page width="595.32" height="841.92">
+    <flow>
+      <block xMin="89.2" yMin="116" xMax="506.3" yMax="146">
+        <line xMin="89.2" yMin="116" xMax="506.3" yMax="128">
+          <word xMin="89.2" yMin="116" xMax="122.2" yMax="128">表 1.1</word>
+          <word xMin="134.2" yMin="116" xMax="506.3" yMax="128">整體資料下本方法與三款通用精確求解器於短時限與完整時限之彙總比</word>
+        </line>
+        <line xMin="291.7" yMin="134" xMax="303.7" yMax="146">
+          <word xMin="291.7" yMin="134" xMax="303.7" yMax="146">較</word>
+        </line>
+      </block>
+      <block xMin="89.7" yMin="216" xMax="505.8" yMax="260">
+        <line xMin="89.7" yMin="216.4" xMax="505.8" yMax="228.6">
+          <word xMin="89.7" yMin="216.4" xMax="505.8" yMax="228.6">表 1.2  單行表標題不應誤判下方10pt群組表頭</word>
+        </line>
+        <line xMin="276.1" yMin="234.8" xMax="305.9" yMax="244.8">
+          <word xMin="276.1" yMin="234.8" xMax="305.9" yMax="244.8">本方法</word>
+        </line>
+      </block>
+      <block xMin="85.1" yMin="700" xMax="510.2" yMax="715">
+        <line xMin="85.1" yMin="700" xMax="510.2" yMax="715"><word xMin="85.1" yMin="700" xMax="510.2" yMax="715">滿頁結尾行。</word></line>
+      </block>
+      <block xMin="295" yMin="746" xMax="302" yMax="757">
+        <line xMin="295" yMin="746" xMax="302" yMax="757"><word xMin="295" yMin="746" xMax="302" yMax="757">2</word></line>
+      </block>
+    </flow>
+  </page>
+</doc></body></html>`
+
+	pages, err := parsePdftotextBBox([]byte(sampleXHTML))
+	if err != nil {
+		t.Fatalf("parsePdftotextBBox: %v", err)
+	}
+	if len(pages) != 3 {
+		t.Fatalf("got %d pages, want 3", len(pages))
+	}
+	warns := analyzeLayoutWarnings(pages)
+	joined := strings.Join(warns, "\n")
+	for _, want := range []string{
+		"sparse page",
+		"short paragraph tail \"之值。\"",
+		"short caption tail \"較\"",
+	} {
+		if !strings.Contains(joined, want) {
+			t.Errorf("missing expected warning %q in:\n%s", want, joined)
+		}
+	}
+	if strings.Contains(joined, `"本方法"`) {
+		t.Errorf("unexpected false positive on 10pt table group header:\n%s", joined)
+	}
+}

@@ -146,6 +146,18 @@ func runDoctor() DoctorReport {
 		})
 	}
 
+	if p2t, err := findPdftotext(); err == nil {
+		rep.Checks = append(rep.Checks, DoctorCheck{Tier: "tier1", Name: "Poppler:pdftotext", Status: "ok", Detail: p2t})
+	} else {
+		rep.Checks = append(rep.Checks, DoctorCheck{
+			Tier:   "tier1",
+			Name:   "Poppler:pdftotext",
+			Status: "warn",
+			Detail: "not found in PATH or WinGet Poppler package (needed for PDF short-tail and sparse-page layout warnings)",
+			Fix:    "Install Poppler and ensure pdftotext is on PATH",
+		})
+	}
+
 	if lo, err := findSoffice(); err == nil {
 		rep.Checks = append(rep.Checks, DoctorCheck{Tier: "tier1", Name: "LibreOffice:soffice", Status: "ok", Detail: lo})
 	} else {
