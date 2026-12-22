@@ -3,7 +3,7 @@
 //
 //	thesisgen init    <src-dir>
 //	thesisgen build   <src-dir> [-o out-base] [--cite apa|ieee] [--no-word] [--no-mathtype]
-//	thesisgen check   <file.doc|file.docx|src-dir> [--strict-prose] [--no-prose]
+//	thesisgen check   <file.doc|file.docx|file.pdf|src-dir> [--strict-prose] [--no-prose]
 //	thesisgen render  <file.pdf> [-r dpi]
 //	thesisgen doctor  [--json]
 //	thesisgen version
@@ -23,7 +23,7 @@ func usage() {
 	fmt.Fprintln(os.Stderr, `usage:
   thesisgen init    <src-dir>                                    write a starter source folder
   thesisgen build   <src-dir> [-o out-base] [--cite apa|ieee] [--no-word] [--no-mathtype]
-  thesisgen check   <file.doc|file.docx|src-dir> [--strict-prose] [--no-prose]
+  thesisgen check   <file.doc|file.docx|file.pdf|src-dir> [--strict-prose] [--no-prose]
   thesisgen render  <file.pdf> [-r dpi]                          PDF pages to PNG (pdftoppm)
   thesisgen doctor  [--json]                                     check Tier 0/1/2 environment readiness
   thesisgen version                                              print binary version`)

@@ -1,11 +1,11 @@
 {
   "skill": "writing-thesis",
-  "version": "1.1.0",
-  "date": "2026-12-11",
+  "version": "1.2.0",
+  "date": "2026-12-23",
   "environment": {
-    "os": "windows/amd64",
-    "cpu": "Intel Core i7-14700F",
-    "go": "go1.24.1",
+    "os": "linux/amd64",
+    "cpu": "cloud-vm",
+    "go": "go1.24.3",
     "ci_matrix": ["ubuntu-latest", "windows-latest", "cross-compile-4-platforms"]
   },
   "hypotheses": [
@@ -51,6 +51,16 @@
       "eval_method": "actflow --strict-uml 0E/0W + Visual PNG QA + Zero-Leak Scan",
       "baseline": "No README, no CHANGELOG, no architecture diagrams, no evals/",
       "candidate": "Bilingual actflow diagrams verified 0 errors / 0 warnings and visually inspected at 2x PNG; symmetrical README.md / README.en.md, CHANGELOG.md, and 5 eval scenarios shipped",
+      "decision": "Pass"
+    },
+    {
+      "id": "H5",
+      "pr": "#13",
+      "type": "Extract + Fix",
+      "summary": "Add single-page table keep-together mode (table_onepage / onepage=1/0 with Word-measured (續) fallback up to 8 rounds) and non-blocking Poppler pdftotext -bbox-layout PDF warnings (short caption/paragraph tails and >20% sparse pages)",
+      "eval_method": "Regression & Edge Tests (-race) + Fresh-Context Subagent Eval (research)",
+      "baseline": "Medium 16-32 row tables split mid-page as (續); no fast PDF layout check; SKILL.md said max 3 rounds; main.go usage omitted file.pdf; no unit tests for onePage precedence or malformed/missing PDF edge cases",
+      "candidate": "Fresh-context subagent opened SKILL.md + references/chapter-syntax.md + references/format-spec.md and correctly specified table_onepage/onepage=0, thesisgen check <file>.pdf, thresholds (<96pt/<60pt/>20%), and non-blocking exit code 0; caught SKILL.md 3-vs-8 round drift and chapter-syntax/format-spec edge clarifications, all fixed. go vet + go test -race (including TestApplyTableHitsOnePageAndOverride, TestLayoutWarningsEdgeCases, and stub-pdftotext TestCheckCompanionPDFLayoutMissingAndCLI) + skill-lint --profile oss-skill --strict pass with 0 errors",
       "decision": "Pass"
     }
   ],

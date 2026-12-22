@@ -56,5 +56,17 @@
     "expected_behavior": [
       "writing-thesis is NOT loaded; uses using-endnote for RIS full-text download and writing-manuals for the system user manual"
     ]
+  },
+  {
+    "id": "onepage-table-and-pdf-layout-warnings",
+    "skills": ["writing-thesis"],
+    "query": "實驗章節有幾張約 20 列的比較表在頁底被切成續表，我希望整張表移到下一頁保持單頁完整；同時編譯完想檢查 PDF 有沒有圖表題注孤字短尾行或大片頁面留白。",
+    "files": ["chapters/05-實驗結果.md", "thesis.meta"],
+    "gap_without_skill": "Agent manually inserts page breaks in Word or runs slow Word COM character loops instead of using table_onepage/onepage=1 and thesisgen check <file>.pdf powered by Poppler pdftotext -bbox-layout.",
+    "expected_behavior": [
+      "Configures global table_onepage: 1 in thesis.meta or per-table onepage=1 (noting per-table onepage=0 override and automatic fallback to (續) if still overflowing on a fresh page)",
+      "Runs thesisgen check <output>.pdf (or relies on companion .pdf scan during build/check) and confirms Poppler pdftotext readiness via thesisgen doctor",
+      "Treats short-tail (<96pt caption, <60pt paragraph) and sparse-page (>20% bottom whitespace) messages as non-blocking layout warnings (exit code 0) and suggests rearranging figures or adjusting prose"
+    ]
   }
 ]

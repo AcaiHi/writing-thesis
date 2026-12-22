@@ -4,6 +4,20 @@
 
 ---
 
+## [1.2.0] - 2026-12-23
+
+新增單頁完整表格換頁保護與毫秒級非阻斷式 PDF 版面警訊（短尾行與頁面留白率檢測），並補齊對應單元測試與邊界覆蓋（#13）。
+
+### Added
+- **單頁完整表格換頁模式（`src/table.go`、`src/build.go`）**：支援全域 `table_onepage: 1`（`thesis.meta`）與單表 `onepage=1` / `onepage=0` 覆寫。當表格跨頁且尚未插入表前分頁時，優先於表標題前插入分頁嘗試整表留在同一頁；若移至新頁頂端仍跨頁，下一輪 Word 量測（上限調整為 8 輪）自動退回 `(續)` 續表切分。
+- **非阻斷式 PDF 版面警訊（`src/layout_pdf.go`、`src/check.go`、`src/doctor.go`）**：透過 Poppler `pdftotext -bbox-layout` 掃描匯出 PDF 或 `thesisgen check <檔.doc|.docx|.pdf>` 正文區（自動跳過目錄頁），回報圖表題注折行短尾行（`< 96 pt`）、段落孤字短尾行（`< 60 pt`）與非章末頁底部留白過高（`> 20%`）之 `warning: layout page ...`（結束碼維持 `0`），並於 `thesisgen doctor` Tier 1 補齊 `Poppler:pdftotext` 探測。
+- **回歸與邊界測試（`src/inline_table_test.go`、`src/layout_pdf_test.go`）**：補齊 `onepage` 全域／單表覆寫與溢頁退回 `(續)` 切分測試、空／損毀 XML、章末前頁（`參考文獻`）與同行右欄排除測試，以及 stub `pdftotext` 非阻斷 CLI 檢測。
+
+### Fixed
+- 同步更新 `src/main.go` usage 與 `references/format-spec.md` 說明，消除 `<file.pdf>` 旗標說明與 Word 實測退回 `(續)` 機制的文碼落差。
+
+---
+
 ## [1.1.1] - 2026-12-14
 
 徹底解除外部技能資料夾與舊 Python 腳本耦合，全面升級為純 `PATH` 原生 CLI 契約並接入 `AcaiHi/skill-ci` Hygiene Gate（#9）。

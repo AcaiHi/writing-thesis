@@ -161,3 +161,70 @@ func TestApplyTableHits(t *testing.T) {
 		t.Fatalf("expected lead page break [0] for orphaned caption, got %v (changed=%v)", brks2["tbl:t2"], changed2)
 	}
 }
+
+func TestApplyTableHitsOnePageAndOverride(t *testing.T) {
+	// 1. onePage=true with mid-table split and no lead break -> insert lead break [0] first.
+	tracks := []tblTrack{{key: "tbl:op", capText: "表 1.3  單頁表", headRows: 1, onePage: true}}
+	hits := []TableHit{{Key: "tbl:op", CapPage: 2, RowPages: []int{2, 2, 2, 3, 3}}}
+	brks, changed := applyTableHits(nil, tracks, hits)
+	if !changed || len(brks["tbl:op"]) != 1 || brks["tbl:op"][0] != 0 {
+		t.Fatalf("onePage first pass: got %v (changed=%v), want [0] (true)", brks["tbl:op"], changed)
+	}
+
+	// 2. onePage=true that STILL overflows after lead break [0] -> fall back to (續) split [0, 3].
+	hitsNext := []TableHit{{Key: "tbl:op", CapPage: 3, RowPages: []int{3, 3, 3, 4, 4}}}
+	brks2, changed2 := applyTableHits(brks, tracks, hitsNext)
+	if !changed2 || len(brks2["tbl:op"]) != 2 || brks2["tbl:op"][0] != 0 || brks2["tbl:op"][1] != 3 {
+		t.Fatalf("onePage fallback pass: got %v (changed=%v), want [0 3] (true)", brks2["tbl:op"], changed2)
+	}
+
+	// 3. emitTable precedence: global table_onepage=1 enables onePage; per-table onepage=0 overrides to false;
+	//    per-table onepage=yes enables when global is unset.
+	cases := []struct {
+		name   string
+		global string
+		local  string
+		want   bool
+	}{
+		{"global on default", "1", "", true},
+		{"global on overridden off", "1", "0", false},
+		{"global off local yes", "", "yes", true},
+		{"both unset", "", "", false},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			meta := Meta{}
+			if tc.global != "" {
+				meta["table_onepage"] = tc.global
+			}
+			src := &Source{Meta: meta, Bib: &Bib{byKey: map[string]*Entry{}, cited: map[string]bool{}}}
+			src.Bib.prepare("apa", false)
+			b := &builder{
+				src:        src,
+				noMT:       true,
+				dry:        true,
+				pages:      map[string]string{},
+				labels:     map[string]string{"tbl:x": "表 1.1"},
+				usedLabels: map[string]bool{},
+				tblBreaks:  map[string][]int{},
+			}
+			opts := map[string]string{}
+			if tc.local != "" {
+				opts["onepage"] = tc.local
+			}
+			blk := Block{
+				Kind:     "table",
+				Label:    "tbl:x",
+				Text:     "測試",
+				HeadRows: 1,
+				Opts:     opts,
+				Rows:     [][]string{{"A", "B"}, {"1", "2"}},
+			}
+			var o out
+			b.emitTable(&o, "tbl:x", "表 1.1", "測試", "表 1.1  測試", []Run{{Text: "表 1.1  測試"}}, blk)
+			if len(b.tblTracks) != 1 || b.tblTracks[0].onePage != tc.want {
+				t.Fatalf("tblTracks=%+v, want onePage=%v", b.tblTracks, tc.want)
+			}
+		})
+	}
+}

@@ -47,7 +47,7 @@ thesisgen doctor  [--json]                                   分級檢查本機�
 thesisgen version                                            列印二進位檔版本（亦支援 --version / -v）
 ```
 
-`build` 完整管線：純 Go 組裝 OOXML `.docx` → Word COM 量測目錄、圖表目錄與跨頁表格列頁碼（自動對跨頁三線表切割並補上 `(續)` 標題，最多三輪收斂）→ 由 `.docx` 匯出 PDF、另存 `.doc`、背景喚醒 `Excel.Chart.8` 升級純向量預覽、由 `.doc` 匯出 PDF → 比對 `.docx` 與 `.doc` 的頁數與每個標題頁碼。
+`build` 完整管線：純 Go 組裝 OOXML `.docx` → Word COM 量測目錄、圖表目錄與跨頁表格列頁碼（預設對跨頁三線表切割並補上 `(續)` 標題；設 `table_onepage: 1` 或 `onepage=1` 時優先整表移至次頁、仍溢頁則退回 `(續)`，最多 8 輪收斂）→ 由 `.docx` 匯出 PDF、另存 `.doc`、背景喚醒 `Excel.Chart.8` 升級純向量預覽、由 `.doc` 匯出 PDF（若具備 `pdftotext` 則自動對 `.pdf` 輸出非阻斷版面警訊）→ 比對 `.docx` 與 `.doc` 的頁數與每個標題頁碼。
 輸出 `<主檔名>.docx/.doc/.pdf/.docx.pdf/.pages.json`（預設輸出 `<src>/build/thesis`；引用預設 `apa`，可由 `thesis.meta` 或 `--cite ieee` 切換）。圖與 MathType 物件快取於 `<src>/.cache/`。
 
 ## 分級依賴

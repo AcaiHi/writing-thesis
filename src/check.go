@@ -617,7 +617,7 @@ func (c *checker) checkTable(t *Node, where string) {
 	})
 }
 
-// checkDoc 檢查 .doc 或 .docx 成品；.doc 先經 Word 另存成暫存 docx。
+// checkDoc 檢查 .doc、.docx 或 .pdf 成品；.doc 先經 Word 另存成暫存 docx，.pdf（或同目錄同名 .pdf）執行非阻斷版面警訊檢測。
 func checkDoc(path string) (int, error) {
 	if strings.EqualFold(filepath.Ext(path), ".pdf") {
 		layoutWarns, err := checkCompanionPDFLayout(path)
