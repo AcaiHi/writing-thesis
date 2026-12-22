@@ -15,7 +15,7 @@
 - 題名頁（英文）：`title_en`、`student_en`、`advisor_en`、`advisor_title_en`、`date_en`、`place_en`、`school_en`、`institute_en`、`degree_en`、`field_en`
 - 摘要與誌謝：`keywords_zh`（以全形分號 `；` 分隔）、`keywords_en`、`ack_sign`（以 `|` 分行）
 - 引用與書目：`cite`（預設 `apa`，可設 `ieee`；亦可由 CLI `--cite` 覆寫）、`etal`（`true` 啟用 APA et al. 規則）、`bib`（預設 `refs.bib`）
-- 圖表與其他：`chart_engine`（預設 `emf` 純向量繪圖引擎，設為 `excel` 則預設改產可雙擊編輯之 `Excel.Chart.8`）、`chart_theme`（全域預設圖表色系，預設 `classic`，共 9 套：`classic`、`bw`/`mono`、`nature`、`science`、`ieee`、`okabe`、`nord`、`ocean`/`modern`、`editorial`/`clean`）、`step_label`（覆寫頂層預設「步驟」前綴，選用）、`watermark`（校徽圖檔相對路徑，每頁置中自動套印褪色浮水印，選用）
+- 圖表與其他：`chart_engine`（預設 `emf` 純向量繪圖引擎，設為 `excel` 則預設改產可雙擊編輯之 `Excel.Chart.8`）、`chart_theme`（全域預設圖表色系，預設 `classic`，共 9 套：`classic`、`bw`/`mono`、`nature`、`science`、`ieee`、`okabe`、`nord`、`ocean`/`modern`、`editorial`/`clean`）、`table_onepage`（設 `1` 或 `true` 時，預設讓可容納於單頁高度內的三線表在跨頁時整張移至下一頁，不拆出 `(續)` 表）、`step_label`（覆寫頂層預設「步驟」前綴，選用）、`watermark`（校徽圖檔相對路徑，每頁置中自動套印褪色浮水印，選用）
 
 ## 章節區塊與行內語法總表
 
@@ -33,7 +33,7 @@
 | `![圖名](figures/x.svg){#fig:鍵}` | 嵌入向量圖（`.svg`/`.vsd` 轉無邊界 `Visio.Drawing.11`，SVG 中 Visio 不支援的 marker `orient="auto-start-reverse"` 與根節點百分比寬高會在轉檔前自動改寫；`.emf`/`.pdf` 轉純向量 EMF 嵌入，可用 `w=`/`h=` 設公分寬高），圖名置於圖下「`圖 章.序  圖名`」 |
 | `!chart[圖名](charts/x.csv){#fig:鍵 type=line ...}` | 單張統計圖表（預設 `engine=emf` 頂刊純向量繪圖，設 `engine=excel` 可切換為雙擊可編輯之 `Excel.Chart.8`；支援 13 大圖表類型與 9 大色系） |
 | `!charts[總圖名]{#fig:鍵 layout=2x2}` 接 `- 子標號 \| charts/x.csv \| ...` | 真多面板異質組合圖（`engine=emf` 採 `GridSpec` 單張純向量複合畫布，支援 `1+2`/`2+1`/`2x2`/`legend=shared`；`engine=excel` 維持無框線網格表） |
-| `Table: 表名 {#tbl:鍵}`（或 `表：表名 {#tbl:鍵 font=10}`）接 Markdown 表 | 三線表，表名置於表上「`表 章.序  表名`」，支援 `font=10`（10 pt 緊密排表，預設 12 pt）；跨頁時由 Word 量測自動切割並於續頁補上「`表 章.序  表名 (續)`」（初表與續表鎖定一致自然欄寬，跨切點 `^` 垂直合併格自動還原上格文字）；表頭首列 `<` 併入左格成群組（下加短線）；表頭與表身的 `<` 併入左格、`^` 與上格垂直合併（不跨越表頭線）；儲存格內 `<br>` 為格內換行 |
+| `Table: 表名 {#tbl:鍵}`（或 `表：表名 {#tbl:鍵 font=10 onepage=1}`；中英文前綴同等支援）接 Markdown 表 | 三線表，表名置於表上「`表 章.序  表名`」，支援 `font=10`（10 pt 緊密排表，預設 12 pt）與 `onepage=1`（接受 `1`/`true`/`yes`；亦可設全域 `table_onepage: 1`，並於單表設 `onepage=0` 覆寫關閉），跨頁時優先於表前換頁嘗試單頁完整，若移至新頁頂端後仍跨頁（例如超過單頁容量或含 `<br>` 多行格），下一輪量測自動退回 `(續)` 續表切割；跨頁切割時由 Word 量測自動於續頁補上「`表 章.序  表名 (續)`」（初表與續表鎖定一致自然欄寬，跨切點 `^` 垂直合併格自動還原上格文字）；表頭首列 `<` 併入左格成群組（下加短線）；表頭與表身的 `<` 併入左格、`^` 與上格垂直合併（不跨越表頭線）；儲存格內 `<br>` 為格內換行 |
 | `[@鍵]` `[@a; @b]` `@鍵` | 括號引用 / 多筆引用 / 敘述引用；文末參考文獻表自動產生（僅列實際被引用者）；bib 寫法見下節 |
 | `@fig:鍵` `@tbl:鍵` `@eq:鍵` | 內文交叉參照：`圖 2.1` / `表 2.1` / `(2.1)` |
 

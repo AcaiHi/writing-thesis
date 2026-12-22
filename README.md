@@ -56,7 +56,7 @@
 | 等級 | 可用功能 | 環境需求 | 支援平台 |
 |---|---|---|---|
 | **Tier 0** | `init`、`check <src>`、`build --no-word --no-mathtype`（產出純 OOXML `.docx`） | **零依賴**（僅單一 `thesisgen` 執行檔） | Windows / macOS / Linux / CI |
-| **Tier 1** | 13 類純向量統計圖表（`engine=emf`）、外部 `.pdf` 向量嵌圖與 `render` 轉圖驗收 | Python 3.9+（`matplotlib`、`scipy`、`numpy`）、Poppler（`pdftocairo`、`pdftoppm`）、LibreOffice（`soffice`） | Windows / macOS / Linux |
+| **Tier 1** | 13 類純向量統計圖表（`engine=emf`）、外部 `.pdf` 向量嵌圖、`render` 轉圖驗收與 PDF 短尾行／頁面留白版面警訊 | Python 3.9+（`matplotlib`、`scipy`、`numpy`）、Poppler（`pdftocairo`、`pdftoppm`、`pdftotext`）、LibreOffice（`soffice`） | Windows / macOS / Linux |
 | **Tier 2** | 真實頁碼目錄收斂、跨頁 `(續)` 自動切表、`.doc` 另存與純向量 PDF、MathType 7 公式、無邊界 Visio `.vsd`、原生 `Excel.Chart.8` | Microsoft Word（必選）、Excel / MathType 7 / Visio（按需選配）及 `PATH` 上的 `mathtype-cli` / `visio-cli`（可用 `MATHTYPE_PREFS`、`THESISGEN_MATHTYPE_BIN`、`THESISGEN_VISIO_BIN` 覆寫） | Windows |
 
 ---

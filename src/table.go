@@ -75,18 +75,27 @@ func (b *builder) emitTable(o *out, key, cap, title, capTxt string, capRuns []Ru
 	bounds := append([]int{hr}, splits...)
 	bounds = append(bounds, len(k.Rows))
 
+	onePage := false
+	opOpt := strings.ToLower(strings.TrimSpace(k.Opts["onepage"]))
+	if opOpt == "" {
+		opOpt = strings.ToLower(strings.TrimSpace(b.src.Meta.get("table_onepage", "")))
+	}
+	if opOpt == "1" || opOpt == "true" || opOpt == "yes" {
+		onePage = true
+	}
+
 	for seg := 0; seg+1 < len(bounds); seg++ {
 		rStart, rEnd := bounds[seg], bounds[seg+1]
 		if seg == 0 {
 			o.p(Para{Runs: capRuns, Jc: "center"})
 			b.probes = append(b.probes, probe{key, capTxt})
-			b.tblTracks = append(b.tblTracks, tblTrack{key: key, capText: capTxt, headRows: hr})
+			b.tblTracks = append(b.tblTracks, tblTrack{key: key, capText: capTxt, headRows: hr, onePage: onePage})
 		} else {
 			o.p(pageBreakPara())
 			contRuns := append([]Run{{Text: cap + "  "}}, b.inl(title+" (續)", Run{})...)
 			contTxt := runsText(contRuns)
 			o.p(Para{Runs: contRuns, Jc: "center"})
-			b.tblTracks = append(b.tblTracks, tblTrack{key: key, capText: contTxt, headRows: hr})
+			b.tblTracks = append(b.tblTracks, tblTrack{key: key, capText: contTxt, headRows: hr, onePage: onePage})
 		}
 		subRows := make([][]string, 0, hr+(rEnd-rStart))
 		for i := 0; i < hr && i < len(k.Rows); i++ {

@@ -28,6 +28,7 @@ type tblTrack struct {
 	key      string
 	capText  string
 	headRows int
+	onePage  bool
 }
 
 // builder 把原始檔轉成 document.xml；每次 render 都從頭計數，結果只取決於原始檔與頁碼表。
@@ -1366,8 +1367,12 @@ func applyTableHits(prev map[string][]int, tracks []tblTrack, tblHits []TableHit
 		byKey[th.Key] = append(byKey[th.Key], th)
 	}
 	headMap := map[string]int{}
+	onePageMap := map[string]bool{}
 	for _, tr := range tracks {
 		headMap[tr.key] = tr.headRows
+		if tr.onePage {
+			onePageMap[tr.key] = true
+		}
 	}
 	changed := false
 	for key, parts := range byKey {
@@ -1404,9 +1409,10 @@ func applyTableHits(prev map[string][]int, tracks []tblTrack, tblHits []TableHit
 			if splitRow < 0 {
 				continue
 			}
-			// 若表頭列或第一筆資料列就掉到下一頁，表示該頁底部連「標題＋表頭＋首列」都放不下：
-			// 若是第一段，直接在表標題前換頁（插 0）；若是續表段，它本身已有換頁，代表單列超高無法再切。
-			if splitRow <= hr {
+			// 若表頭列或第一筆資料列就掉到下一頁，表示該頁底部連「標題＋表頭＋首列」都放不下；
+			// 或者該表指定優先單頁完整容納 (onepage=1) 且目前尚未在表前換頁：
+			// 先嘗試在表標題前換頁（插 0）；若換到新頁頂端後仍然跨頁，下一輪才會真正切 (續)。
+			if splitRow <= hr || (idx == 0 && !hasLeadBreak && onePageMap[key]) {
 				if idx == 0 && !hasLeadBreak {
 					next[key] = append([]int{0}, cur...)
 					changed = true
@@ -1479,7 +1485,7 @@ func build(opt buildOpts) error {
 		return err
 	}
 	if !opt.noWord {
-		for round := 1; round <= 6; round++ {
+		for round := 1; round <= 8; round++ {
 			h, err := wordMeasure(docx, b.probeTexts(), b.tblTracks)
 			if err != nil {
 				return err
@@ -1520,6 +1526,11 @@ func build(opt buildOpts) error {
 		}
 		fmt.Println("doc:", base+".doc")
 		fmt.Println("pdf:", base+".pdf")
+		if layoutWarns, lwErr := checkCompanionPDFLayout(base + ".pdf"); lwErr == nil {
+			for _, w := range layoutWarns {
+				fmt.Fprintln(os.Stderr, "warning:", w)
+			}
+		}
 	}
 	fmt.Println("docx:", docx)
 	for _, e := range b.errs {
