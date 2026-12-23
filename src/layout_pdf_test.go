@@ -129,6 +129,104 @@ func TestLayoutWarningsEdgeCases(t *testing.T) {
 	}
 }
 
+func TestStepTableAndCrossPageShortTails(t *testing.T) {
+	// Verifies:
+	// 1. Multi-line step item ("階段四：") with xMin=139.22 short tail "解。" is detected.
+	// 2. Two-line nested rule item ("規則一：") with label at xMin=134.5 and 2nd-line tail at xMin=188.6 is detected.
+	// 3. Cross-page widow short tail ("徑。") wrapping from bottom of page 1 to top of page 2 is detected.
+	// 4. Full-width sentence ending with "。" on prev line followed by a short heading/item does NOT false-positive.
+	stepXHTML := `<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"><body><doc>
+  <page width="595.32" height="841.92">
+    <flow>
+      <block xMin="220" yMin="116" xMax="375" yMax="138">
+        <line xMin="220" yMin="116" xMax="375" yMax="138"><word xMin="220" yMin="116" xMax="375" yMax="138">第一章　設計方法</word></line>
+      </block>
+      <block xMin="85.1" yMin="565.4" xMax="510.4" yMax="613.4">
+        <line xMin="85.1" yMin="565.4" xMax="510.3" yMax="577.4">
+          <word xMin="85.1" yMin="565.4" xMax="133.1" yMax="577.4">階段四：</word>
+          <word xMin="139.22" yMin="565.4" xMax="510.3" yMax="577.4">蟻群區域搜尋：以階段三產出之候選班表為起點，依序執行單人路徑</word>
+        </line>
+        <line xMin="139.22" yMin="583.4" xMax="510.4" yMax="595.4">
+          <word xMin="139.22" yMin="583.4" xMax="510.4" yMax="595.4">重排與同日多人連鎖換班直至無改善空間，收斂輸出本輪局部最佳</word>
+        </line>
+        <line xMin="139.22" yMin="601.4" xMax="166.2" yMax="613.4">
+          <word xMin="139.22" yMin="601.4" xMax="166.2" yMax="613.4">解。</word>
+        </line>
+      </block>
+      <block xMin="134.5" yMin="637.4" xMax="510.3" yMax="667.4">
+        <line xMin="134.5" yMin="637.4" xMax="510.3" yMax="649.4">
+          <word xMin="134.5" yMin="637.4" xMax="182.5" yMax="649.4">規則一：</word>
+          <word xMin="188.6" yMin="637.4" xMax="510.3" yMax="649.4">若目標函數值嚴格下降則接受換班並執行單人路徑重排直至收</word>
+        </line>
+        <line xMin="188.6" yMin="655.4" xMax="212.6" yMax="667.4">
+          <word xMin="188.6" yMin="655.4" xMax="212.6" yMax="667.4">斂。</word>
+        </line>
+      </block>
+      <block xMin="85.1" yMin="680.0" xMax="510.2" yMax="724.0">
+        <line xMin="85.1" yMin="680.0" xMax="510.2" yMax="692.0">
+          <word xMin="85.1" yMin="680.0" xMax="510.2" yMax="692.0">此行恰於右邊界句號結束故下一行短句不應誤判為折行孤字。</word>
+        </line>
+        <line xMin="109.1" yMin="698.0" xMax="145.1" yMax="710.0">
+          <word xMin="109.1" yMin="698.0" xMax="145.1" yMax="710.0">短句。</word>
+        </line>
+        <line xMin="188.6" yMin="712.0" xMax="510.3" yMax="724.0">
+          <word xMin="188.6" yMin="712.0" xMax="510.3" yMax="724.0">跨頁前在頁底撐滿版心右邊界但尚未結束之規則最後一行完整合</word>
+        </line>
+      </block>
+      <block xMin="295" yMin="746" xMax="302" yMax="757">
+        <line xMin="295" yMin="746" xMax="302" yMax="757"><word xMin="295" yMin="746" xMax="302" yMax="757">1</word></line>
+      </block>
+    </flow>
+  </page>
+  <page width="595.32" height="841.92">
+    <flow>
+      <block xMin="188.6" yMin="116.4" xMax="510.3" yMax="715.0">
+        <line xMin="188.6" yMin="116.4" xMax="224.6" yMax="128.4">
+          <word xMin="188.6" yMin="116.4" xMax="224.6" yMax="128.4">法路。</word>
+        </line>
+        <line xMin="240.0" yMin="500.0" xMax="355.0" yMax="518.0">
+          <word xMin="240.0" yMin="500.0" xMax="355.0" yMax="518.0">參考文獻</word>
+        </line>
+        <line xMin="85.1" yMin="540.0" xMax="510.2" yMax="552.0">
+          <word xMin="85.1" yMin="540.0" xMax="510.2" yMax="552.0">Blum, C., &amp; Dorigo, M. (2004). The hyper-cube framework for https://doi.org/10.1109/</word>
+        </line>
+        <line xMin="103.1" yMin="558.0" xMax="127.1" yMax="570.0">
+          <word xMin="103.1" yMin="558.0" xMax="127.1" yMax="570.0">0_21</word>
+        </line>
+        <line xMin="85.1" yMin="700.0" xMax="510.2" yMax="715.0">
+          <word xMin="85.1" yMin="700.0" xMax="510.2" yMax="715.0">第二頁頁底填充文字避免觸發留白警訊。</word>
+        </line>
+      </block>
+      <block xMin="295" yMin="746" xMax="302" yMax="757">
+        <line xMin="295" yMin="746" xMax="302" yMax="757"><word xMin="295" yMin="746" xMax="302" yMax="757">2</word></line>
+      </block>
+    </flow>
+  </page>
+</doc></body></html>`
+	pages, err := parsePdftotextBBox([]byte(stepXHTML))
+	if err != nil {
+		t.Fatalf("parsePdftotextBBox: %v", err)
+	}
+	warns := analyzeLayoutWarnings(pages)
+	joined := strings.Join(warns, "\n")
+	for _, want := range []string{
+		`short paragraph tail "解。"`,
+		`short paragraph tail "斂。"`,
+		`short paragraph tail "法路。"`,
+	} {
+		if !strings.Contains(joined, want) {
+			t.Errorf("missing expected step/cross-page short tail warning %q in:\n%s", want, joined)
+		}
+	}
+	if strings.Contains(joined, `"短句。"`) {
+		t.Errorf("unexpected false positive after sentence-ending period:\n%s", joined)
+	}
+	if strings.Contains(joined, `"0_21"`) {
+		t.Errorf("unexpected false positive on auto-generated bibliography DOI tail:\n%s", joined)
+	}
+}
+
 func TestCheckCompanionPDFLayoutMissingAndCLI(t *testing.T) {
 	dir := t.TempDir()
 	docPath := filepath.Join(dir, "thesis.docx")

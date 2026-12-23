@@ -20,7 +20,7 @@ const (
 	pdfFooterCutPt      = 738.0
 	maxSparseBlankPct   = 20.0 // 正文非章末頁底部留白超過 20% 發出重要版面警訊
 	minCaptionTailWidth = 96.0 // 圖表標題折行次行寬度低於 8 個 12 pt 全形字（96 pt）發出孤字尾行警訊
-	minParaTailWidth    = 60.0 // 正文段落末行寬度低於 5 個 12 pt 全形字（60 pt）發出孤字尾行警訊
+	minParaTailWidth    = 60.0 // 正文段落或步驟／清單項目末行寬度低於 5 個 12 pt 全形字（60 pt）發出孤字尾行警訊
 )
 
 type pdfLine struct {
@@ -129,13 +129,14 @@ func parsePdftotextBBox(xmlData []byte) ([][]pdfLine, error) {
 }
 
 // analyzeLayoutWarnings 分析由 pdftotext -bbox-layout 解析出的各頁行座標，回傳兩類非阻斷但重要的版面警訊：
-// (1) 一行太少字（圖表標題折行孤字尾行 < 96 pt、正文段落孤字尾行 < 60 pt）；
+// (1) 一行太少字（圖表標題折行孤字尾行 < 96 pt、正文段落與步驟／規則／清單項目孤字尾行 < 60 pt，含跨頁頁首孤字）；
 // (2) 頁面太空（正文非章末／非參考文獻前頁之底部留白超過版心高度 20%）。
 func analyzeLayoutWarnings(pages [][]pdfLine) []string {
 	type bodyPage struct {
 		pdfPage int
 		bodyNum string
 		lines   []pdfLine
+		merged  []pdfLine
 	}
 	inBody := false
 	var bpages []bodyPage
@@ -167,23 +168,9 @@ func analyzeLayoutWarnings(pages [][]pdfLine) []string {
 		if foot == "" {
 			foot = fmt.Sprint(len(bpages) + 1)
 		}
-		bpages = append(bpages, bodyPage{pdfPage: i + 1, bodyNum: foot, lines: content})
-	}
-
-	var warns []string
-	for idx, bp := range bpages {
-		isLast := idx == len(bpages)-1
-		nextStartsMajor := false
-		if !isLast && len(bpages[idx+1].lines) > 0 {
-			nt := bpages[idx+1].lines[0].text
-			if reChap.MatchString(nt) || strings.HasPrefix(nt, "參考文獻") || strings.HasPrefix(nt, "附錄") {
-				nextStartsMajor = true
-			}
-		}
-
-		// 將同一視覺行被拆開的圖表編號前綴與標題（如「表 1.2」與標題本體）或緊鄰文字片段合併，保留多欄表格儲存格獨立性。
+		// 將同一視覺行被拆開的圖表編號前綴與標題（如「表 1.2」與標題本體）或緊鄰文字片段（如步驟標籤與首行內文）合併，保留多欄表格儲存格獨立性。
 		var merged []pdfLine
-		for _, ln := range bp.lines {
+		for _, ln := range content {
 			if len(merged) > 0 {
 				prev := &merged[len(merged)-1]
 				isCapPrefix := strings.HasPrefix(prev.text, "表 ") || strings.HasPrefix(prev.text, "圖 ")
@@ -206,7 +193,22 @@ func analyzeLayoutWarnings(pages [][]pdfLine) []string {
 			}
 			merged = append(merged, ln)
 		}
+		bpages = append(bpages, bodyPage{pdfPage: i + 1, bodyNum: foot, lines: content, merged: merged})
+	}
 
+	var warns []string
+	inReferences := false
+	for idx, bp := range bpages {
+		isLast := idx == len(bpages)-1
+		nextStartsMajor := false
+		if !isLast && len(bpages[idx+1].lines) > 0 {
+			nt := bpages[idx+1].lines[0].text
+			if reChap.MatchString(nt) || strings.HasPrefix(nt, "參考文獻") || strings.HasPrefix(nt, "附錄") {
+				nextStartsMajor = true
+			}
+		}
+
+		merged := bp.merged
 		maxY := pdfBodyTopPt
 		for _, ln := range merged {
 			if ln.y1 > maxY {
@@ -224,13 +226,38 @@ func analyzeLayoutWarnings(pages [][]pdfLine) []string {
 		}
 
 		for i, ln := range merged {
-			if i == 0 {
+			tTrim := strings.TrimSpace(ln.text)
+			if ln.x0 > 130.0 {
+				if tTrim == "參考文獻" {
+					inReferences = true
+					continue
+				}
+				if strings.HasPrefix(tTrim, "附錄") || reChap.MatchString(tTrim) {
+					inReferences = false
+				}
+			}
+			if inReferences {
 				continue
 			}
+
 			w := ln.width()
-			prev := merged[i-1]
+			var prev pdfLine
+			hasPrev := false
+			crossPage := false
+			if i > 0 {
+				prev = merged[i-1]
+				hasPrev = true
+			} else if idx > 0 && len(bpages[idx-1].merged) > 0 {
+				prev = bpages[idx-1].merged[len(bpages[idx-1].merged)-1]
+				hasPrev = true
+				crossPage = true
+			}
+			if !hasPrev {
+				continue
+			}
+
 			// (1) 圖表標題折行孤字尾行：前一行以「圖/表 X.Y」起頭且寬度 > 350 pt，本行置中於頁面中央且寬度不足 8 全形字（96 pt）。
-			if (strings.HasPrefix(prev.text, "表 ") || strings.HasPrefix(prev.text, "圖 ")) && prev.width() > 350.0 {
+			if !crossPage && (strings.HasPrefix(prev.text, "表 ") || strings.HasPrefix(prev.text, "圖 ")) && prev.width() > 350.0 {
 				dy := ln.y0 - prev.y0
 				hDiff := math.Abs((ln.y1 - ln.y0) - (prev.y1 - prev.y0))
 				centerOff := math.Abs((ln.x0+ln.x1)/2.0 - pdfPageCenterPt)
@@ -240,26 +267,64 @@ func analyzeLayoutWarnings(pages [][]pdfLine) []string {
 					continue
 				}
 			}
-			// (2) 正文段落孤字尾行：本行貼齊左邊界（x0 約 85 pt）、寬度不足 5 全形字（60 pt），且前一行是撐滿右邊界（x1 >= 500 pt）的正文行。
-			if ln.x0 >= 82.0 && ln.x0 <= 89.0 && w < minParaTailWidth {
-				dy := ln.y0 - prev.y0
-				if prev.x0 >= 82.0 && prev.x0 <= 114.0 && prev.x1 >= 500.0 && dy >= 12.0 && dy <= 24.0 {
-					hasRightSibling := false
-					for _, other := range merged {
-						if math.Abs(other.y0-ln.y0) < 3.0 && other.x0 > ln.x1+2.0 {
-							hasRightSibling = true
-							break
-						}
+
+			// (2) 正文段落與步驟／規則／清單項目孤字尾行：
+			//     涵蓋貼齊左邊界之一般正文（x0 ≈ 85 pt）與縮排步驟表／規則列／編號或凸排清單內文欄（x0 <= 260 pt），
+			//     前一行須撐滿版心右邊界（x1 >= 500 pt）且未以句尾終止標點結束，本行無同列其他欄鄰居且寬度不足 5 全形字（60 pt）。
+			if w < minParaTailWidth && isWrappedParaTail(prev, ln, crossPage) {
+				hasRowSibling := false
+				for j, other := range merged {
+					if j != i && math.Abs(other.y0-ln.y0) < 3.0 {
+						hasRowSibling = true
+						break
 					}
-					if !hasRightSibling {
-						warns = append(warns, fmt.Sprintf("layout page %s (PDF p.%d): short paragraph tail %q (%.0fpt < %.0fpt) after [...%s]",
-							bp.bodyNum, bp.pdfPage, ln.text, w, minParaTailWidth, tailSnippet(prev.text, 14)))
-					}
+				}
+				if !hasRowSibling {
+					warns = append(warns, fmt.Sprintf("layout page %s (PDF p.%d): short paragraph tail %q (%.0fpt < %.0fpt) after [...%s]",
+						bp.bodyNum, bp.pdfPage, ln.text, w, minParaTailWidth, tailSnippet(prev.text, 14)))
 				}
 			}
 		}
 	}
 	return warns
+}
+
+func isWrappedParaTail(prev, ln pdfLine, crossPage bool) bool {
+	if ln.x0 < 82.0 || ln.x0 > 260.0 || prev.x1 < 500.0 {
+		return false
+	}
+	// 排除大於 12 pt 正文行高之章節標題（14/16/18 pt），以及前一行已由句號／冒號等終止標點收束之新起段落。
+	if (ln.y1 - ln.y0) > 13.8 {
+		return false
+	}
+	pt := strings.TrimSpace(prev.text)
+	for _, endPunct := range []string{"。", "：", "！", "？"} {
+		if strings.HasSuffix(pt, endPunct) {
+			return false
+		}
+	}
+	if crossPage {
+		if ln.y0 > pdfBodyTopPt+18.0 || prev.y1 < pdfBodyBottomPt-36.0 {
+			return false
+		}
+	} else {
+		dy := ln.y0 - prev.y0
+		if dy < 12.0 || dy > 24.0 {
+			return false
+		}
+	}
+	// 左緣對齊關係：(a) 一般首行縮排或貼邊正文；(b) 同欄垂直對齊延續行（3+ 行步驟／規則／清單）；
+	// (c) 首行含步驟／規則／清單標籤、次行退至內文欄左緣（標籤欄寬 24..68 pt）。
+	if ln.x0 <= 89.0 && prev.x0 >= 82.0 && prev.x0 <= 114.0 {
+		return true
+	}
+	if math.Abs(ln.x0-prev.x0) <= 3.5 {
+		return true
+	}
+	if prev.x0 >= 82.0 && ln.x0 > prev.x0 && (ln.x0-prev.x0) <= 68.0 {
+		return true
+	}
+	return false
 }
 
 func tailSnippet(s string, maxRunes int) string {
