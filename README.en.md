@@ -56,7 +56,7 @@ You do not need every external tool installed to start writing. Run `thesisgen d
 | Tier | Capabilities | Dependencies | Platforms |
 |---|---|---|---|
 | **Tier 0** | `init`, `check <src>`, `build --no-word --no-mathtype` (pure OOXML `.docx`) | **None** (single `thesisgen` binary) | Windows / macOS / Linux / CI |
-| **Tier 1** | 13 vector chart types (`engine=emf`), external `.pdf` vector embedding, `render` PNG QA, and PDF short-tail / sparse-page layout warnings | Python 3.9+ (`matplotlib`, `scipy`, `numpy`), Poppler (`pdftocairo`, `pdftoppm`, `pdftotext`), LibreOffice (`soffice`) | Windows / macOS / Linux |
+| **Tier 1** | 13 vector chart types (`engine=emf`), external `.pdf` vector embedding, `render` PNG QA, and PDF short-tail (including indented step tables and cross-page widows) / sparse-page layout warnings | Python 3.9+ (`matplotlib`, `scipy`, `numpy`), Poppler (`pdftocairo`, `pdftoppm`, `pdftotext`), LibreOffice (`soffice`) | Windows / macOS / Linux |
 | **Tier 2** | Real TOC page convergence, cross-page `(續)` table splitting, `.doc` & vector PDF export, MathType 7 equations, borderless Visio `.vsd`, editable `Excel.Chart.8` | Microsoft Word (required for `.doc`/pages), Excel / MathType 7 / Visio (optional as needed), plus `mathtype-cli` and `visio-cli` on `PATH` (configurable via `MATHTYPE_PREFS`, `THESISGEN_MATHTYPE_BIN`, `THESISGEN_VISIO_BIN`) | Windows |
 
 ---
