@@ -68,5 +68,17 @@
       "Runs thesisgen check <output>.pdf (or relies on companion .pdf scan during build/check) and confirms Poppler pdftotext readiness via thesisgen doctor",
       "Treats short-tail (<96pt caption, <60pt paragraph) and sparse-page (>20% bottom whitespace) messages as non-blocking layout warnings (exit code 0) and suggests rearranging figures or adjusting prose"
     ]
+  },
+  {
+    "id": "step-table-and-cross-page-short-tails",
+    "skills": ["writing-thesis"],
+    "query": "我方法章節的「階段／規則」巢狀步驟表最後一行常常只掉出兩個字，而且有一條規則還跨頁在下一頁頂端剩三個字；另外參考文獻的 DOI 換行應該不要報警。要怎麼用 thesisgen 檢查並判讀？",
+    "files": ["chapters/03-研究方法.md"],
+    "gap_without_skill": "Agent assumes layout warnings only inspect left-margin body paragraphs on the same page, or worries that APA/IEEE DOI wraps in References will flood warnings and disables PDF checks.",
+    "expected_behavior": [
+      "Runs thesisgen check <output>.pdf (or companion .doc/.docx check with pdftotext available) knowing layout_pdf.go inspects indented step/rule/list continuation lines (left edge 82-260pt) and cross-page top-of-page widow tails (<60pt)",
+      "Explains that bibliography DOI wraps under centered 參考文獻 are automatically skipped (and checking resumes at 附錄 or a new chapter)",
+      "Treats warnings as non-blocking (exit code 0) and recommends lightly tightening or expanding the affected step/rule prose rather than altering document grid/margins"
+    ]
   }
 ]

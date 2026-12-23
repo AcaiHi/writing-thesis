@@ -1,7 +1,7 @@
 {
   "skill": "writing-thesis",
-  "version": "1.2.0",
-  "date": "2026-12-23",
+  "version": "1.2.1",
+  "date": "2026-12-24",
   "environment": {
     "os": "linux/amd64",
     "cpu": "cloud-vm",
@@ -61,6 +61,16 @@
       "eval_method": "Regression & Edge Tests (-race) + Fresh-Context Subagent Eval (research)",
       "baseline": "Medium 16-32 row tables split mid-page as (續); no fast PDF layout check; SKILL.md said max 3 rounds; main.go usage omitted file.pdf; no unit tests for onePage precedence or malformed/missing PDF edge cases",
       "candidate": "Fresh-context subagent opened SKILL.md + references/chapter-syntax.md + references/format-spec.md and correctly specified table_onepage/onepage=0, thesisgen check <file>.pdf, thresholds (<96pt/<60pt/>20%), and non-blocking exit code 0; caught SKILL.md 3-vs-8 round drift and chapter-syntax/format-spec edge clarifications, all fixed. go vet + go test -race (including TestApplyTableHitsOnePageAndOverride, TestLayoutWarningsEdgeCases, and stub-pdftotext TestCheckCompanionPDFLayoutMissingAndCLI) + skill-lint --profile oss-skill --strict pass with 0 errors",
+      "decision": "Pass"
+    },
+    {
+      "id": "H6",
+      "pr": "#14",
+      "type": "Fix",
+      "summary": "Extend PDF short-tail detection (isWrappedParaTail) to indented step/rule/list columns (82-260pt) and cross-page top-of-page widow tails (<60pt), with heading-height (>13.8pt), sentence-ending punctuation, row-sibling, and References DOI guards (resumed at Appendix or next chapter)",
+      "eval_method": "Red/Green Regression & Edge Tests (-race) + Fresh-Context Subagent Eval (research)",
+      "baseline": "On origin/main (c0034b4), TestStepTableAndCrossPageShortTails failed all 3 detections (step tail, nested rule tail, cross-page widow tail) because ln.x0 was hardcoded to 82-89pt and i==0 was skipped; no unit coverage for References DOI skipping or Appendix resume",
+      "candidate": "Red/Green confirmed: TestStepTableAndCrossPageShortTails and TestStepTableAndCrossPageEdgeGuards pass with -race (also verified Appendix reset, cross-page bottom margin cutoff, 16pt heading height, left-side row sibling, and >68pt label offset). Fresh-context subagent (reading only SKILL.md + references/format-spec.md + references/chapter-syntax.md, no Go source) accurately reported thesisgen check commands, exit code 0, 82-260pt / <60pt thresholds, all guards, References DOI skip and Appendix resume, and prose/render workflow",
       "decision": "Pass"
     }
   ],

@@ -133,7 +133,7 @@ func TestStepTableAndCrossPageShortTails(t *testing.T) {
 	// Verifies:
 	// 1. Multi-line step item ("階段四：") with xMin=139.22 short tail "解。" is detected.
 	// 2. Two-line nested rule item ("規則一：") with label at xMin=134.5 and 2nd-line tail at xMin=188.6 is detected.
-	// 3. Cross-page widow short tail ("徑。") wrapping from bottom of page 1 to top of page 2 is detected.
+	// 3. Cross-page widow short tail ("法路。") wrapping from bottom of page 1 to top of page 2 is detected.
 	// 4. Full-width sentence ending with "。" on prev line followed by a short heading/item does NOT false-positive.
 	stepXHTML := `<!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml"><body><doc>
@@ -224,6 +224,101 @@ func TestStepTableAndCrossPageShortTails(t *testing.T) {
 	}
 	if strings.Contains(joined, `"0_21"`) {
 		t.Errorf("unexpected false positive on auto-generated bibliography DOI tail:\n%s", joined)
+	}
+}
+
+func TestStepTableAndCrossPageEdgeGuards(t *testing.T) {
+	// Edge probes:
+	// 1. Page 1 ends well above pdfBodyBottomPt-36 (yMax=660), so Page 2 top short line "跨遠。" must NOT trigger cross-page warning.
+	// 2. 16pt heading "小節" (height > 13.8pt) after unfinished line must NOT warn.
+	// 3. Short cell "右。" with a left-side sibling "左欄" at the same y0 must NOT warn.
+	// 4. Short line indented 84.9pt (> 68pt max label offset) "遠縮。" must NOT warn.
+	// 5. Centered "附錄一" after "參考文獻" must reset inReferences so appendix short tail "驗。" IS detected.
+	edgeXHTML := `<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"><body><doc>
+  <page width="595.32" height="841.92">
+    <flow>
+      <block xMin="220" yMin="116" xMax="375" yMax="138">
+        <line xMin="220" yMin="116" xMax="375" yMax="138"><word xMin="220" yMin="116" xMax="375" yMax="138">第一章　附錄與邊界</word></line>
+      </block>
+      <block xMin="85.1" yMin="648.0" xMax="510.3" yMax="660.0">
+        <line xMin="188.6" yMin="648.0" xMax="510.3" yMax="660.0">
+          <word xMin="188.6" yMin="648.0" xMax="510.3" yMax="660.0">距離頁底尚遠未滿版之行文字內容不應跨頁連</word>
+        </line>
+      </block>
+      <block xMin="295" yMin="746" xMax="302" yMax="757">
+        <line xMin="295" yMin="746" xMax="302" yMax="757"><word xMin="295" yMin="746" xMax="302" yMax="757">1</word></line>
+      </block>
+    </flow>
+  </page>
+  <page width="595.32" height="841.92">
+    <flow>
+      <block xMin="85.1" yMin="116.4" xMax="510.3" yMax="715.0">
+        <line xMin="188.6" yMin="116.4" xMax="224.6" yMax="128.4">
+          <word xMin="188.6" yMin="116.4" xMax="224.6" yMax="128.4">跨遠。</word>
+        </line>
+        <line xMin="85.1" yMin="200.0" xMax="510.3" yMax="212.0">
+          <word xMin="85.1" yMin="200.0" xMax="510.3" yMax="212.0">前一行撐滿右邊界但緊接十六點標題文字不應</word>
+        </line>
+        <line xMin="85.1" yMin="218.0" xMax="117.1" yMax="234.0">
+          <word xMin="85.1" yMin="218.0" xMax="117.1" yMax="234.0">小節</word>
+        </line>
+        <line xMin="188.6" yMin="262.0" xMax="510.3" yMax="274.0">
+          <word xMin="188.6" yMin="262.0" xMax="510.3" yMax="274.0">此行撐滿右邊界下方為雙欄表格同行鄰居排</word>
+        </line>
+        <line xMin="85.1" yMin="280.0" xMax="109.1" yMax="292.0">
+          <word xMin="85.1" yMin="280.0" xMax="109.1" yMax="292.0">左欄</word>
+        </line>
+        <line xMin="188.6" yMin="280.0" xMax="212.6" yMax="292.0">
+          <word xMin="188.6" yMin="280.0" xMax="212.6" yMax="292.0">右。</word>
+        </line>
+        <line xMin="85.1" yMin="340.0" xMax="510.3" yMax="352.0">
+          <word xMin="85.1" yMin="340.0" xMax="510.3" yMax="352.0">前一行左緣八十五點一但次行縮排超過六十八點</word>
+        </line>
+        <line xMin="170.0" yMin="358.0" xMax="206.0" yMax="370.0">
+          <word xMin="170.0" yMin="358.0" xMax="206.0" yMax="370.0">遠縮。</word>
+        </line>
+        <line xMin="240.0" yMin="440.0" xMax="355.0" yMax="458.0">
+          <word xMin="240.0" yMin="440.0" xMax="355.0" yMax="458.0">參考文獻</word>
+        </line>
+        <line xMin="85.1" yMin="470.0" xMax="510.2" yMax="482.0">
+          <word xMin="85.1" yMin="470.0" xMax="510.2" yMax="482.0">Author, A. (2025). Title. https://doi.org/10.1000/</word>
+        </line>
+        <line xMin="103.1" yMin="488.0" xMax="127.1" yMax="500.0">
+          <word xMin="103.1" yMin="488.0" xMax="127.1" yMax="500.0">abc</word>
+        </line>
+        <line xMin="240.0" yMin="560.0" xMax="355.0" yMax="578.0">
+          <word xMin="240.0" yMin="560.0" xMax="355.0" yMax="578.0">附錄一</word>
+        </line>
+        <line xMin="85.1" yMin="600.0" xMax="510.3" yMax="612.0">
+          <word xMin="85.1" yMin="600.0" xMax="133.1" yMax="612.0">步驟一：</word>
+          <word xMin="139.22" yMin="600.0" xMax="510.3" yMax="612.0">附錄中恢復檢測後若步驟內容折行僅餘單字應</word>
+        </line>
+        <line xMin="139.22" yMin="618.0" xMax="163.22" yMax="630.0">
+          <word xMin="139.22" yMin="618.0" xMax="163.22" yMax="630.0">驗。</word>
+        </line>
+        <line xMin="85.1" yMin="700.0" xMax="510.2" yMax="715.0">
+          <word xMin="85.1" yMin="700.0" xMax="510.2" yMax="715.0">頁底文字避免留白。</word>
+        </line>
+      </block>
+      <block xMin="295" yMin="746" xMax="302" yMax="757">
+        <line xMin="295" yMin="746" xMax="302" yMax="757"><word xMin="295" yMin="746" xMax="302" yMax="757">2</word></line>
+      </block>
+    </flow>
+  </page>
+</doc></body></html>`
+	pages, err := parsePdftotextBBox([]byte(edgeXHTML))
+	if err != nil {
+		t.Fatalf("parsePdftotextBBox: %v", err)
+	}
+	joined := strings.Join(analyzeLayoutWarnings(pages), "\n")
+	if !strings.Contains(joined, `short paragraph tail "驗。"`) {
+		t.Errorf("expected appendix short tail warning after resetting inReferences, got:\n%s", joined)
+	}
+	for _, unwanted := range []string{`"跨遠。"`, `"小節"`, `"右。"`, `"遠縮。"`, `"abc"`} {
+		if strings.Contains(joined, unwanted) {
+			t.Errorf("unexpected false positive %s in:\n%s", unwanted, joined)
+		}
 	}
 }
 
