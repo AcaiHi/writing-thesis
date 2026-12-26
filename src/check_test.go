@@ -66,6 +66,11 @@ func TestCheckEqMathType(t *testing.T) {
 			wantErr: "does not support",
 		},
 		{
+			name:    "chinese_in_equation_rejected",
+			tex:     `j = \begin{cases} 1, & \text{if } q \le q_0 \\ \text{依機率抽樣}, & \text{otherwise} \end{cases}`,
+			wantErr: "equation contains Chinese character",
+		},
+		{
 			name:    "unclosed_aligned",
 			tex:     `\begin{aligned} a &= b`,
 			wantErr: "unclosed",

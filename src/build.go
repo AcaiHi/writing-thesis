@@ -197,7 +197,7 @@ func (b *builder) Cite(keys []string, narrative bool) (string, error) {
 // HasKey 實作 Resolver。
 func (b *builder) HasKey(k string) bool { return b.src.Bib.HasKey(k) }
 
-// Ref 實作 Resolver：把 fig:、tbl:、eq: 標籤換成「圖 2.1」「表 2.1」「(2.1)」。
+// Ref 實作 Resolver：把 fig:、tbl:、eq:、sec: 標籤換成「圖 2.1」「表 2.1」「(2.1)」「2.1 節」。
 func (b *builder) Ref(label string) (string, error) {
 	if v, ok := b.labels[label]; ok {
 		if b.usedLabels != nil {
@@ -271,11 +271,29 @@ func (b *builder) numberLabels() {
 	b.labels = map[string]string{}
 	for c, ch := range b.src.Chapters {
 		cn := c + 1
-		fig, tbl, eq := 0, 0, 0
+		sec, sub, fig, tbl, eq := 0, 0, 0, 0, 0
 		var walk func(bl []Block)
 		walk = func(bl []Block) {
 			for _, k := range bl {
 				switch k.Kind {
+				case "heading":
+					switch k.Level {
+					case 1:
+						if k.Label != "" {
+							b.labels[k.Label] = "第" + zhNum(cn) + "章"
+						}
+					case 2:
+						sec++
+						sub = 0
+						if k.Label != "" {
+							b.labels[k.Label] = fmt.Sprintf("%d.%d 節", cn, sec)
+						}
+					case 3:
+						sub++
+						if k.Label != "" {
+							b.labels[k.Label] = fmt.Sprintf("%d.%d.%d 節", cn, sec, sub)
+						}
+					}
 				case "fig", "chart", "charts":
 					fig++
 					if k.Label != "" {

@@ -66,8 +66,8 @@ func TestParseInlineMathValidation(t *testing.T) {
 	if len(errs) != 0 || len(runs) == 0 {
 		t.Fatalf("simple inline math failed: runs=%+v errs=%v", runs, errs)
 	}
-	// Complex LaTeX commands must be rejected inline
-	for _, bad := range []string{`$\frac{1}{2}$`, `$\sum_{i=1}^n x_i$`, `$\tilde{x}$`, `$\hat{y}$`} {
+	// Complex LaTeX commands and Chinese text in math must be rejected inline
+	for _, bad := range []string{`$\frac{1}{2}$`, `$\sum_{i=1}^n x_i$`, `$\tilde{x}$`, `$\hat{y}$`, `$x_{\text{中文}}$`} {
 		if !mathIsComplex(strings.Trim(bad, "$")) {
 			t.Errorf("mathIsComplex(%q) = false, want true", bad)
 		}

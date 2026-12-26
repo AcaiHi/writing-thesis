@@ -848,6 +848,7 @@ var (
 	reFullParen          = regexp.MustCompile(`[（）]`)
 	reRelRef             = regexp.MustCompile("(上表|下表|上圖|下圖|如下表|如下圖|如上表|如上圖|見上表|見下表|見上圖|見下圖)")
 	reUnsupportedMathEnv = regexp.MustCompile(`\\begin\{(multline\*?|eqnarray\*?|flalign\*?|alignat\*?)\}`)
+	reHardSecRef         = regexp.MustCompile(`\b\d+\.\d+(?:\.\d+)?\s*節`)
 )
 
 func parseEnvCmd(s string, i int, cmd string) (string, int, bool) {
@@ -1015,6 +1016,12 @@ func countTopLevelAmps(row string) int {
 
 func checkEqMathType(probs *[]string, file string, line int, tex string) {
 	base := filepath.Base(file)
+	for _, r := range tex {
+		if isCJK(r) {
+			*probs = append(*probs, fmt.Sprintf("%s:%d: equation contains Chinese character %q; use pure math symbols and English condition keywords (\\text{if }, \\text{otherwise})", base, line, string(r)))
+			break
+		}
+	}
 	if hit := reUnsupportedMathEnv.FindString(tex); hit != "" {
 		*probs = append(*probs, fmt.Sprintf("%s:%d: MathType TeX does not support %s; use aligned/gathered or array/cases instead", base, line, hit))
 		return
@@ -1069,6 +1076,9 @@ func checkRelRefText(probs *[]string, file string, line int, txt string) {
 		}
 		*probs = append(*probs, fmt.Sprintf("%s:%d: relative reference %q; use explicit @fig: or @tbl: label", filepath.Base(file), line, txt[loc[0]:loc[1]]))
 		return
+	}
+	if hit := reHardSecRef.FindString(txt); hit != "" {
+		*probs = append(*probs, fmt.Sprintf("%s:%d: hardcoded section reference %q; attach {#sec:...} to target heading and cite with @sec:...", filepath.Base(file), line, hit))
 	}
 }
 

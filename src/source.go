@@ -77,7 +77,7 @@ type Item struct {
 }
 
 var (
-	reHeading   = regexp.MustCompile(`^(#{1,3})\s+(.+)$`)
+	reHeading   = regexp.MustCompile(`^(#{1,3})\s+(.+?)\s*(\{#[a-z]+:[\w\-]+\})?\s*$`)
 	reFig       = regexp.MustCompile(`^!\[(.*)\]\((.+?)\)\s*(\{.*\})?\s*$`)
 	reChart     = regexp.MustCompile(`^!chart\[(.*)\]\((.+?)\)\s*(\{.*\})?\s*$`)
 	reCharts    = regexp.MustCompile(`^!charts\[(.*)\]\s*(\{.*\})?\s*$`)
@@ -148,7 +148,8 @@ func parseMarkdown(path string) ([]Block, error) {
 			i++
 		case reHeading.MatchString(line):
 			m := reHeading.FindStringSubmatch(line)
-			out = append(out, Block{Kind: "heading", Level: len(m[1]), Text: strings.TrimSpace(m[2]), Line: i + 1, File: path})
+			lab, opts := parseAttrs(m[3])
+			out = append(out, Block{Kind: "heading", Level: len(m[1]), Text: strings.TrimSpace(m[2]), Label: lab, Opts: opts, Line: i + 1, File: path})
 			blankBefore = false
 			i++
 		case strings.HasPrefix(line, "$$"):

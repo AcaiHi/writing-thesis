@@ -17,12 +17,14 @@ func createSampleThesisDir(t *testing.T) string {
 	if err := initSource(dir); err != nil {
 		t.Fatalf("initSource failed: %v", err)
 	}
-	// Enrich chapter 1 with equations, nested steps, three-line table, and inline syntax
-	ch1 := `# 緒論
+	// Enrich chapter 1 with equations, nested steps, three-line table, section labels, and inline syntax
+	ch1 := `# 緒論 {#sec:ch1}
 
-## 研究背景
+## 研究背景 {#sec:bg}
 
-第一章為緒論，說明本研究之核心問題與設計流程 [@key2020]。如 @tbl:perf 所示，本方法在標準測試案例中維持穩定表現，且式 @eq:obj 定義主要最佳化目標。
+### 問題動機 {#sec:mot}
+
+@sec:ch1 為緒論，於 @sec:bg 與 @sec:mot 說明本研究之核心問題與設計流程 [@key2020]。如 @tbl:perf 所示，本方法在標準測試案例中維持穩定表現，且式 @eq:obj 定義主要最佳化目標。
 
 $$ f(x) = a_1 x + b_2 $$ {#eq:obj}
 
@@ -83,6 +85,12 @@ func TestEndToEndPureOOXMLBuildAndCheckDoc(t *testing.T) {
 	}
 	if !strings.Contains(docXML, `w:val="1D4ED8"`) {
 		t.Errorf("missing best highlight color #1D4ED8")
+	}
+	if !strings.Contains(docXML, "1.1 節") || !strings.Contains(docXML, "1.1.1 節") || !strings.Contains(docXML, "第一章") {
+		t.Errorf("expected @sec:* cross-references to expand to '第一章', '1.1 節', '1.1.1 節' in document.xml")
+	}
+	if strings.Contains(docXML, "#sec:") {
+		t.Errorf("heading {#sec:...} attribute leaked into rendered heading text")
 	}
 
 	// 4. Positive checkDoc on built .docx must report 0 violations

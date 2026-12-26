@@ -281,8 +281,13 @@ func mathIsComplex(tex string) bool {
 }
 
 // mathRuns 把簡單 LaTeX 排成 Times New Roman 文字：變數斜體、數字與運算子正體、
-// _ 與 ^ 轉為下標與上標。遇到分式、加總、根號等二維結構時回傳錯誤。
+// _ 與 ^ 轉為下標與上標。遇到分式、加總、根號等二維結構時回傳錯誤；公式內嚴禁包含中文字。
 func mathRuns(tex string, display bool) ([]Run, error) {
+	for _, r := range tex {
+		if isCJK(r) {
+			return nil, fmt.Errorf("Chinese character %q is forbidden inside math expression", string(r))
+		}
+	}
 	p := &mparser{rs: []rune(tex), display: display}
 	runs, err := p.seq(0, false, false, false)
 	if err != nil {
