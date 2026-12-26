@@ -1,7 +1,7 @@
 {
   "skill": "writing-thesis",
-  "version": "1.2.1",
-  "date": "2026-12-24",
+  "version": "1.3.0",
+  "date": "2026-12-27",
   "environment": {
     "os": "linux/amd64",
     "cpu": "cloud-vm",
@@ -71,6 +71,16 @@
       "eval_method": "Red/Green Regression & Edge Tests (-race) + Fresh-Context Subagent Eval (research)",
       "baseline": "On origin/main (c0034b4), TestStepTableAndCrossPageShortTails failed all 3 detections (step tail, nested rule tail, cross-page widow tail) because ln.x0 was hardcoded to 82-89pt and i==0 was skipped; no unit coverage for References DOI skipping or Appendix resume",
       "candidate": "Red/Green confirmed: TestStepTableAndCrossPageShortTails and TestStepTableAndCrossPageEdgeGuards pass with -race (also verified Appendix reset, cross-page bottom margin cutoff, 16pt heading height, left-side row sibling, and >68pt label offset). Fresh-context subagent (reading only SKILL.md + references/format-spec.md + references/chapter-syntax.md, no Go source) accurately reported thesisgen check commands, exit code 0, 82-260pt / <60pt thresholds, all guards, References DOI skip and Appendix resume, and prose/render workflow",
+      "decision": "Pass"
+    },
+    {
+      "id": "H7",
+      "pr": "#15",
+      "type": "Extract + Fix",
+      "summary": "Add heading {#sec:...} labels with @sec:... dynamic cross-references (第X章, c.s 節, c.s.sub 節), reject hardcoded section numbers in prose/list/table cells (excluding v1.2 and 4-level dotted strings), and forbid CJK characters inside inline/display math expressions",
+      "eval_method": "Regression & Edge Tests (-race) + Destructive XML Tamper Fix + Fresh-Context Subagent Eval (research)",
+      "baseline": "Draft PR #15 was branched off v1.2.0 (stale), lacked unit tests for reHardSecRef and mathRuns error text, used \\b matching v1.2/1.2.3.4 falsely in edge cases, returned early before checking hardcoded section refs when a relative ref appeared on the same line, did not scan table cells, and broke the sz=26 XML tamper target in TestEndToEndPureOOXMLBuildAndCheckDoc (plus pre-existing rPr duplicate-tag miss)",
+      "candidate": "Rebased onto v1.2.1; refined reHardSecRef and extracted checkHardSecRef across prose/lists/table cells; fixed break-vs-return; added TestCheckHardSecRefAndEdgeGuards and TestCheckSourceSectionLabelsAndRejectsViolations; verified destructive Calibri + sz=26 both caught (vBad >= 2). Fresh-context subagent (reading only SKILL.md + references/*.md) correctly answered {#sec:...}/@sec:... usage, unused heading non-orphan rule, table/prose hardcoded-section-ref rejection, and zero-CJK math rule, and flagged missing cases/\\text{if }/\\text{otherwise} guidance and error severity in chapter-syntax.md—both clarified immediately. go vet + go test -race + skill-lint --profile oss-skill --strict pass with 0 errors/warnings",
       "decision": "Pass"
     }
   ],

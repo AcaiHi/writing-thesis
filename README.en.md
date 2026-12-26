@@ -82,7 +82,7 @@ Measured on Intel Core i7-14700F, Go 1.24, `windows/amd64` (`go test -run=NONE -
 |---|---|---:|---:|
 | `BenchmarkParseInline` | Cross-refs, `==best==` highlight, inline math, BibTeX cite, and CJK spacing | **6.29 us/op** | 10.5 KB / 84 allocs |
 | `BenchmarkCiteFormatAPA` | Mixed CJK/English `refs.bib` parsing, APA6 sorting, and reference list rendering | **160.3 us/op** | 259.1 KB / 705 allocs |
-| `BenchmarkCheckSource` | Full source static check (citations, labels, parentheses, relative refs, prose) | **820.4 us/op** (0.82 ms) | 1.27 MB / 2,957 allocs |
+| `BenchmarkCheckSource` | Full source static check (citations, labels incl. `{#sec:...}`/`@sec:...`, parentheses, relative/hardcoded section refs, zero-CJK math, prose) | **820.4 us/op** (0.82 ms) | 1.27 MB / 2,957 allocs |
 | `BenchmarkBuildPureOOXML` | End-to-end pure-Go OOXML assembly and `.docx` ZIP packaging | **5.63 ms/op** | 1.73 MB / 3,146 allocs |
 
 All tests pass with `go test -race -cover ./...` on both Ubuntu and Windows CI (60.8% total statement coverage; >80% across pure-Go non-COM core logic), including destructive `.docx` tampering checks.

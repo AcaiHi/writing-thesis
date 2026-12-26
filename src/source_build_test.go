@@ -17,12 +17,14 @@ func createSampleThesisDir(t *testing.T) string {
 	if err := initSource(dir); err != nil {
 		t.Fatalf("initSource failed: %v", err)
 	}
-	// Enrich chapter 1 with equations, nested steps, three-line table, and inline syntax
-	ch1 := `# 緒論
+	// Enrich chapter 1 with equations, nested steps, three-line table, section labels, and inline syntax
+	ch1 := `# 緒論 {#sec:ch1}
 
-## 研究背景
+## 研究背景 {#sec:bg}
 
-第一章為緒論，說明本研究之核心問題與設計流程 [@key2020]。如 @tbl:perf 所示，本方法在標準測試案例中維持穩定表現，且式 @eq:obj 定義主要最佳化目標。
+### 問題動機 {#sec:mot}
+
+@sec:ch1 為緒論，於 @sec:bg 與 @sec:mot 說明本研究之核心問題與設計流程 [@key2020]。如 @tbl:perf 所示，本方法在標準測試案例中維持穩定表現，且式 @eq:obj 定義主要最佳化目標。
 
 $$ f(x) = a_1 x + b_2 $$ {#eq:obj}
 
@@ -84,6 +86,12 @@ func TestEndToEndPureOOXMLBuildAndCheckDoc(t *testing.T) {
 	if !strings.Contains(docXML, `w:val="1D4ED8"`) {
 		t.Errorf("missing best highlight color #1D4ED8")
 	}
+	if !strings.Contains(docXML, "1.1 節") || !strings.Contains(docXML, "1.1.1 節") || !strings.Contains(docXML, "第一章") {
+		t.Errorf("expected @sec:* cross-references to expand to '第一章', '1.1 節', '1.1.1 節' in document.xml")
+	}
+	if strings.Contains(docXML, "#sec:") {
+		t.Errorf("heading {#sec:...} attribute leaked into rendered heading text")
+	}
 
 	// 4. Positive checkDoc on built .docx must report 0 violations
 	v, err := checkDoc(docxPath)
@@ -97,16 +105,23 @@ func TestEndToEndPureOOXMLBuildAndCheckDoc(t *testing.T) {
 	// 5. Destructive negative test: inject Calibri font + illegal body font size sz=26 -> checkDoc must catch both
 	tampered := filepath.Join(t.TempDir(), "tampered.docx")
 	tamperDocxXML(t, docxPath, tampered, func(xml string) string {
+		if !strings.Contains(xml, `w:ascii="Times New Roman"`) {
+			t.Fatalf("tamper setup failed: Times New Roman font attribute not found")
+		}
 		xml = strings.Replace(xml, `w:ascii="Times New Roman"`, `w:ascii="Calibri"`, 1)
-		xml = strings.Replace(xml, `<w:t xml:space="preserve">第一章為緒論`, `<w:rPr><w:sz w:val="26"/></w:rPr><w:t xml:space="preserve">第一章為緒論`, 1)
+		const target = `<w:sz w:val="24"/><w:szCs w:val="24"/></w:rPr><w:t xml:space="preserve"> 為緒論`
+		if !strings.Contains(xml, target) {
+			t.Fatalf("tamper setup failed: target run %q not found", target)
+		}
+		xml = strings.Replace(xml, target, `<w:sz w:val="26"/><w:szCs w:val="26"/></w:rPr><w:t xml:space="preserve"> 為緒論`, 1)
 		return xml
 	})
 	vBad, err := checkDoc(tampered)
 	if err != nil {
 		t.Fatalf("checkDoc tampered error: %v", err)
 	}
-	if vBad == 0 {
-		t.Fatalf("expected checkDoc to detect injected Calibri font violation, got 0")
+	if vBad < 2 {
+		t.Fatalf("expected checkDoc to detect both Calibri font and sz=26 violations, got %d", vBad)
 	}
 }
 
