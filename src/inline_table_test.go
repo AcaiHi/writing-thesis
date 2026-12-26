@@ -76,6 +76,9 @@ func TestParseInlineMathValidation(t *testing.T) {
 			t.Errorf("expected inline error for complex math %q, got none", bad)
 		}
 	}
+	if _, err := mathRuns(`x_{\text{中文}}`, false); err == nil || !strings.Contains(err.Error(), "forbidden inside math expression") {
+		t.Errorf("mathRuns CJK error = %v, want message containing %q", err, "forbidden inside math expression")
+	}
 }
 
 func TestEmitTableCrossPageSplitAndVerticalMergeRestore(t *testing.T) {

@@ -848,7 +848,7 @@ var (
 	reFullParen          = regexp.MustCompile(`[（）]`)
 	reRelRef             = regexp.MustCompile("(上表|下表|上圖|下圖|如下表|如下圖|如上表|如上圖|見上表|見下表|見上圖|見下圖)")
 	reUnsupportedMathEnv = regexp.MustCompile(`\\begin\{(multline\*?|eqnarray\*?|flalign\*?|alignat\*?)\}`)
-	reHardSecRef         = regexp.MustCompile(`\b\d+\.\d+(?:\.\d+)?\s*節`)
+	reHardSecRef         = regexp.MustCompile(`(?:^|[^0-9A-Za-z_.])(\d+\.\d+(?:\.\d+)?\s*節)`)
 )
 
 func parseEnvCmd(s string, i int, cmd string) (string, int, bool) {
@@ -1068,6 +1068,19 @@ func checkEqMathType(probs *[]string, file string, line int, tex string) {
 	walk(tex)
 }
 
+func findHardSecRef(txt string) string {
+	if m := reHardSecRef.FindStringSubmatch(txt); m != nil {
+		return m[1]
+	}
+	return ""
+}
+
+func checkHardSecRef(probs *[]string, file string, line int, txt string) {
+	if hit := findHardSecRef(txt); hit != "" {
+		*probs = append(*probs, fmt.Sprintf("%s:%d: hardcoded section reference %q; attach {#sec:...} to target heading and cite with @sec:...", filepath.Base(file), line, hit))
+	}
+}
+
 func checkRelRefText(probs *[]string, file string, line int, txt string) {
 	for _, loc := range reRelRef.FindAllStringIndex(txt, -1) {
 		// 「表現」「表示」「表達」「表演」是詞的一部分（如「問題上表現」「類型下表現」），不是相對指稱。
@@ -1075,11 +1088,9 @@ func checkRelRefText(probs *[]string, file string, line int, txt string) {
 			continue
 		}
 		*probs = append(*probs, fmt.Sprintf("%s:%d: relative reference %q; use explicit @fig: or @tbl: label", filepath.Base(file), line, txt[loc[0]:loc[1]]))
-		return
+		break
 	}
-	if hit := reHardSecRef.FindString(txt); hit != "" {
-		*probs = append(*probs, fmt.Sprintf("%s:%d: hardcoded section reference %q; attach {#sec:...} to target heading and cite with @sec:...", filepath.Base(file), line, hit))
-	}
+	checkHardSecRef(probs, file, line, txt)
 }
 
 // reHanGap 抓兩個中文字之間的半形空白，多半是從 PDF 或網頁複製貼上留下的斷行殘留（如「進一 步」）。
@@ -1181,7 +1192,8 @@ func checkSource(dir string) (int, error) {
 }
 
 // checkSourceWithOpts 檢查原始檔：引用鍵不在 refs.bib、refs.bib 中從未被引用的文獻、未定義的交互參照、
-// 無法排版的行內公式、全形括號、相對指稱（上表／下圖）、圖表標題句尾句號、假雙欄空白分隔欄與孤兒圖表。
+// 無法排版的行內公式、公式內中文字、全形括號、相對指稱（上表／下圖）、硬編碼節號（正文、清單與表格儲存格）、
+// 圖表標題句尾句號、假雙欄空白分隔欄與孤兒圖表。
 // 設定 strictProse 時，散文警訊亦會升格計入錯誤數並回傳非零結束碼；設定 noProse 時略過散文警訊。
 func checkSourceWithOpts(dir string, opts checkSourceOpts) (int, error) {
 	src, err := loadSource(dir)
@@ -1237,6 +1249,11 @@ func checkSourceWithOpts(dir string, opts checkSourceOpts) (int, error) {
 				}
 				if k.Kind == "table" {
 					checkSpacerCols(&probs, k)
+					for _, row := range k.Rows {
+						for _, cell := range row {
+							checkHardSecRef(&probs, k.File, k.Line, cell)
+						}
+					}
 				}
 				if inChapter {
 					if k.Label == "" {

@@ -39,7 +39,7 @@ description: >
 
 ```text
 thesisgen init    <src>                                      建立起手原始檔（不覆寫既有檔）
-thesisgen check   <src> [--strict-prose] [--no-prose]        靜態檢查原始檔（引用、標籤、孤兒圖表、相對指稱、行內公式、MathType 環境與可選散文警訊）
+thesisgen check   <src> [--strict-prose] [--no-prose]        靜態檢查原始檔（引用、標籤與 @sec: 交叉參照、孤兒圖表、相對指稱、硬編碼節號、行內公式、公式內中文字、MathType 環境與可選散文警訊）
 thesisgen build   <src> [-o 輸出主檔名] [--cite apa|ieee] [--no-word] [--no-mathtype]
 thesisgen check   <檔.doc|檔.docx|檔.pdf>                     成品格式檢查（Normal 樣式、字型與分區字級、無段距、跨頁續表、編號連續，並對同目錄或指定 .pdf 檢測短尾行與頁面留白版面警訊）
 thesisgen render  <檔.pdf> [-r dpi]                          每頁轉 PNG（pdftoppm）

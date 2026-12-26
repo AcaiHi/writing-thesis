@@ -4,6 +4,17 @@
 
 ---
 
+## [1.3.0] - 2026-12-27
+
+新增標題 `{#sec:鍵}`／`@sec:鍵` 動態節次交叉參照，並於靜態檢查攔截硬編碼節號與數學公式內中文字（#15）。
+
+### Added
+- **標題 `{#sec:鍵}` 標籤與 `@sec:鍵` 交叉參照（`src/source.go`、`src/build.go`、`references/chapter-syntax.md`）**：支援在 `#`、`##`、`###` 標題尾端選填 `{#sec:鍵}`（自標題顯示文字與目錄條目剝離），`numberLabels()` 依層級展開為 `第X章`、`c.s 節`、`c.s.sub 節`，兼顧單章獨立預覽與全書合編零編號漂移；未引用之標題標籤不觸發孤兒標籤錯誤。
+- **硬編碼節號與公式內中文字靜態檢查（`src/check.go`、`src/inline.go`）**：抽出 `findHardSecRef` / `checkHardSecRef` 於內文、清單項目與表格儲存格攔截硬編碼節號（如 `1.2 節`、`3.3.2 節`，排除 `v1.2 節` 與 `1.2.3.4 節` 等非節次字串，並修正同行含相對指稱時略過硬編碼節號檢查的漏報）；於 `mathRuns` 與 `checkEqMathType` 禁止行內與陳列數學式夾雜 CJK 中文字元。
+- **回歸與邊界測試（`src/check_test.go`、`src/inline_table_test.go`、`src/source_build_test.go`）**：新增 `TestCheckHardSecRefAndEdgeGuards` 與 `TestCheckSourceSectionLabelsAndRejectsViolations` 驗證跨章 `@sec:` 參照、未引用標題標籤、表格／正文硬編碼節號與行內／陳列公式中文攔截；同步修復 `TestEndToEndPureOOXMLBuildAndCheckDoc` 內 `@sec:ch1` 改變 run 邊界後破壞性 `sz=26` 注入改為斷言必定命中。
+
+---
+
 ## [1.2.1] - 2026-12-24
 
 擴充 PDF 版面短尾行檢測以涵蓋縮排步驟／規則／清單項目與跨頁頁首孤字，並排除 `參考文獻` 區段 DOI 尾行與常見誤報（#14）。

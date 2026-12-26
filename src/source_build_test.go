@@ -105,16 +105,23 @@ func TestEndToEndPureOOXMLBuildAndCheckDoc(t *testing.T) {
 	// 5. Destructive negative test: inject Calibri font + illegal body font size sz=26 -> checkDoc must catch both
 	tampered := filepath.Join(t.TempDir(), "tampered.docx")
 	tamperDocxXML(t, docxPath, tampered, func(xml string) string {
+		if !strings.Contains(xml, `w:ascii="Times New Roman"`) {
+			t.Fatalf("tamper setup failed: Times New Roman font attribute not found")
+		}
 		xml = strings.Replace(xml, `w:ascii="Times New Roman"`, `w:ascii="Calibri"`, 1)
-		xml = strings.Replace(xml, `<w:t xml:space="preserve">第一章為緒論`, `<w:rPr><w:sz w:val="26"/></w:rPr><w:t xml:space="preserve">第一章為緒論`, 1)
+		const target = `<w:sz w:val="24"/><w:szCs w:val="24"/></w:rPr><w:t xml:space="preserve"> 為緒論`
+		if !strings.Contains(xml, target) {
+			t.Fatalf("tamper setup failed: target run %q not found", target)
+		}
+		xml = strings.Replace(xml, target, `<w:sz w:val="26"/><w:szCs w:val="26"/></w:rPr><w:t xml:space="preserve"> 為緒論`, 1)
 		return xml
 	})
 	vBad, err := checkDoc(tampered)
 	if err != nil {
 		t.Fatalf("checkDoc tampered error: %v", err)
 	}
-	if vBad == 0 {
-		t.Fatalf("expected checkDoc to detect injected Calibri font violation, got 0")
+	if vBad < 2 {
+		t.Fatalf("expected checkDoc to detect both Calibri font and sz=26 violations, got %d", vBad)
 	}
 }
 

@@ -82,7 +82,7 @@
 |---|---|---:|---:|
 | `BenchmarkParseInline` | 含交互參照、`==最佳值==`、行內公式、BibTeX 引用與中西文間距排版 | **6.29 us/op** | 10.5 KB / 84 allocs |
 | `BenchmarkCiteFormatAPA` | 中英文混合 `refs.bib` 解析、APA6 排序與參考文獻表組裝 | **160.3 us/op** | 259.1 KB / 705 allocs |
-| `BenchmarkCheckSource` | 完整原始檔靜態檢查（引用、標籤、括號、相對指稱與散文警訊） | **820.4 us/op**（0.82 ms） | 1.27 MB / 2,957 allocs |
+| `BenchmarkCheckSource` | 完整原始檔靜態檢查（引用、標籤含 `{#sec:...}`／`@sec:...`、括號、相對指稱／硬編碼節號、公式零中文與散文警訊） | **820.4 us/op**（0.82 ms） | 1.27 MB / 2,957 allocs |
 | `BenchmarkBuildPureOOXML` | 完整碩論起手專案純 Go OOXML 組裝與 `.docx` ZIP 封裝 | **5.63 ms/op** | 1.73 MB / 3,146 allocs |
 
 全套件通過 Ubuntu + Windows 雙平台 `go test -race -cover ./...` CI 綠燈，涵蓋 11 組核心回歸測試與破壞性 `.docx` 違規注入驗證，整體語句覆蓋率 **60.8%**（不含 Windows 專屬 COM 路徑之純 Go 核心覆蓋率超過 80%）。
@@ -108,11 +108,11 @@ my-thesis/
 章節語法直覺好讀（完整規格見 [references/chapter-syntax.md](references/chapter-syntax.md)）：
 
 ```markdown
-# 緒論
+# 緒論 {#sec:intro}
 
-## 研究背景
+## 研究背景 {#sec:bg}
 
-如 @tbl:perf 所示，本方法在測試案例中表現穩定 [@key2020]，主要目標如式 @eq:obj 所示。
+如 @sec:bg 與 @tbl:perf 所示，本方法在測試案例中表現穩定 [@key2020]，主要目標如式 @eq:obj 所示。
 
 $$ f(x) = \sum_{i=1}^{n} w_i x_i $$ {#eq:obj}
 

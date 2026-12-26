@@ -80,5 +80,17 @@
       "Explains that bibliography DOI wraps under centered 參考文獻 are automatically skipped (and checking resumes at 附錄 or a new chapter)",
       "Treats warnings as non-blocking (exit code 0) and recommends lightly tightening or expanding the affected step/rule prose rather than altering document grid/margins"
     ]
+  },
+  {
+    "id": "sec-label-and-math-cjk-guard",
+    "skills": ["writing-thesis"],
+    "query": "我先把第三章當成單獨目錄預覽編譯，之後再合編進整本論文，內文和表格常要引用本章其他小節；另外我有一個分段 cases 公式想在條件裡寫中文說明「依機率抽樣」，該怎麼寫才能通過 thesisgen check？",
+    "files": ["chapters/03-研究方法.md"],
+    "gap_without_skill": "Agent hardcodes section numbers like '3.3.2 節' (which break between single-chapter preview and full-thesis builds) and puts Chinese text inside \\text{...} within display or inline math.",
+    "expected_behavior": [
+      "Attaches {#sec:...} labels to #, ##, ### headings and cites them via @sec:... in prose and tables (noting expansion to 第X章, c.s 節, c.s.sub 節 without orphan errors for unused heading labels)",
+      "Avoids hardcoded section numbers (e.g. 1.2 節, 3.3.2 節) because thesisgen check rejects them in prose, list items, and table cells",
+      "Replaces Chinese text inside math ($...$ and $$...$$) with pure math symbols and English condition keywords (\\text{if }, \\text{otherwise})"
+    ]
   }
 ]
