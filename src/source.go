@@ -56,6 +56,7 @@ type Block struct {
 	Panels   []Panel
 	Rows     [][]string
 	HeadRows int
+	RowSep   map[int]bool // 表身第 r 列下方附加淡灰群組分隔線（r >= HeadRows）
 	Items    []Item
 	Line     int
 	File     string
@@ -218,8 +219,15 @@ func parseMarkdown(path string) ([]Block, error) {
 			for i < len(lines) && strings.HasPrefix(strings.TrimSpace(lines[i]), "|") {
 				row := splitRow(strings.TrimSpace(lines[i]))
 				if isSepRow(row) {
-					sepSeen = true
-					b.HeadRows = len(b.Rows)
+					if !sepSeen {
+						sepSeen = true
+						b.HeadRows = len(b.Rows)
+					} else if len(b.Rows) > b.HeadRows {
+						if b.RowSep == nil {
+							b.RowSep = map[int]bool{}
+						}
+						b.RowSep[len(b.Rows)-1] = true
+					}
 				} else {
 					b.Rows = append(b.Rows, row)
 				}

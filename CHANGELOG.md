@@ -4,6 +4,20 @@
 
 ---
 
+## [1.4.0] - 2026-12-29
+
+新增三線表表身資料群組石板淡灰細分隔線（`0.5 pt`、`#CBD5E1`），零額外列高消耗並自動隔離垂直合併與處理跨頁切點底線（#16）。
+
+### Added
+- **表身資料群組分隔線（`src/source.go`、`src/format.go`、`src/table.go`）**：在 `Block` 新增 `RowSep map[int]bool`，於表頭首條 `|---|---|` 之後再度出現之分隔列（含對齊標記寫法）僅標記前一資料列不產生空白列；新增 `ruleBodyGroup = 4`（`0.5 pt`）與 `ruleBodyGroupHex = "CBD5E1"`，對標記列（含群組表頭間隔欄 `spacerW`）輸出淡灰底線，並於 `sameZone` 阻止垂直合併 `^` 跨組誤合併。
+- **跨頁續表協調與文件同步（`src/table.go`、`references/chapter-syntax.md`、`references/format-spec.md`、`README.md`、`README.en.md`）**：若續表切點恰好落在群組邊界上，分段末列自動維持標準 `1.5 pt` 黑色底線，續表內部群組線索引同步重映射；並於雙語 README 與語法／版面規格檔補齊用法說明。
+- **回歸與邊界測試（`src/inline_table_test.go`）**：新增 `TestBodyGroupSeparatorLightGrayRuleAndCrossSplitSuppression` 與 `TestBodyGroupSeparatorEdgeGuards`，涵蓋單頁淡灰線、跨頁切點黑底線、群組表頭間隔欄連續線、連續表頭分隔列忽略、末列分隔列維持粗黑底線、跨組 `^` 隔離及續表內部索引重映射。
+
+### Fixed
+- **續表跨分隔線誤還原 `^` 文字（`src/table.go`）**：於 `emitTable` 向上回溯還原續表首列 `^` 的迴圈補入 `if k.RowSep[up] { break }` 守門，避免跨頁切點恰好落在群組分隔線時將上一群組標籤誤帶入下一群組，行為與單頁 `sameZone` 隔離一致。
+
+---
+
 ## [1.3.0] - 2026-12-27
 
 新增標題 `{#sec:鍵}`／`@sec:鍵` 動態節次交叉參照，並於靜態檢查攔截硬編碼節號與數學公式內中文字（#15）。

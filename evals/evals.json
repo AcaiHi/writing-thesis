@@ -92,5 +92,17 @@
       "Avoids hardcoded section numbers (e.g. 1.2 節, 3.3.2 節) because thesisgen check rejects them in prose, list items, and table cells",
       "Replaces Chinese text inside math ($...$ and $$...$$) with pure math symbols and English condition keywords (\\text{if }, \\text{otherwise})"
     ]
+  },
+  {
+    "id": "body-group-separator-three-line-table",
+    "skills": ["writing-thesis"],
+    "query": "我有一張 32 列的大型實驗三線表，分成四組資料區塊，每組前面都用 ^ 垂直合併了組名，但讀者橫向掃視還是很容易看錯列。可是如果我塞空白列進去，整張表又會溢頁拆表，而且我擔心萬一之後剛好在組界跨頁或出現空白分隔列會跑版。該怎麼在 Markdown 裡寫？",
+    "files": ["chapters/05-實驗結果.md"],
+    "gap_without_skill": "Agent inserts blank spacer rows that inflate table height and trigger page overflow, hacks raw Word XML/HTML borders, or assumes Markdown ignores extra |---|---| separator rows in a table body.",
+    "expected_behavior": [
+      "Inserts an extra |---|---| separator row directly between logical body groups in the Markdown table (no blank spacer data row, zero extra row height)",
+      "Explains that thesisgen renders a 0.5 pt slate light-gray horizontal rule (#CBD5E1) across data cells and header spacer columns without breaking three-line vertical-border rules",
+      "Notes that vertical merges (^) do not cross the group separator and that a cross-page split coinciding with a group boundary automatically restores the thick 1.5 pt black bottom rule"
+    ]
   }
 ]
