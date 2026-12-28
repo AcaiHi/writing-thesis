@@ -1,6 +1,8 @@
 package main
 
 import (
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 )
@@ -229,5 +231,57 @@ func TestApplyTableHitsOnePageAndOverride(t *testing.T) {
 				t.Fatalf("tblTracks=%+v, want onePage=%v", b.tblTracks, tc.want)
 			}
 		})
+	}
+}
+
+func TestBodyGroupSeparatorLightGrayRuleAndCrossSplitSuppression(t *testing.T) {
+	md := "# 第一章\n\nTable: 分組測試表 {#tbl:grp}\n| 分組 | 指標 | 數值 |\n|---|---|---:|\n| 甲組 | A | 10 |\n| ^ | B | 20 |\n|---|---|---|\n| 乙組 | A | 30 |\n| ^ | B | 40 |\n"
+	tmpFile := filepath.Join(t.TempDir(), "01-test.md")
+	if err := os.WriteFile(tmpFile, []byte(md), 0644); err != nil {
+		t.Fatalf("WriteFile error: %v", err)
+	}
+	blocks, err := parseMarkdown(tmpFile)
+	if err != nil {
+		t.Fatalf("parseMarkdown error: %v", err)
+	}
+	var tbl Block
+	for _, k := range blocks {
+		if k.Kind == "table" {
+			tbl = k
+		}
+	}
+	if tbl.HeadRows != 1 || len(tbl.Rows) != 5 {
+		t.Fatalf("HeadRows=%d len(Rows)=%d, want 1 and 5", tbl.HeadRows, len(tbl.Rows))
+	}
+	if !tbl.RowSep[2] || len(tbl.RowSep) != 1 {
+		t.Fatalf("RowSep=%v, want only row 2 marked", tbl.RowSep)
+	}
+
+	src := &Source{Meta: Meta{}, Bib: &Bib{byKey: map[string]*Entry{}, cited: map[string]bool{}}}
+	src.Bib.prepare("apa", false)
+	b := &builder{
+		src:        src,
+		noMT:       true,
+		dry:        true,
+		pages:      map[string]string{},
+		labels:     map[string]string{"tbl:grp": "表 1.1"},
+		usedLabels: map[string]bool{},
+		tblBreaks:  map[string][]int{},
+	}
+	var o out
+	b.emitTable(&o, "tbl:grp", "表 1.1", "分組測試表", "表 1.1  分組測試表", []Run{{Text: "表 1.1  分組測試表"}}, tbl)
+	xml := o.String()
+	wantRule := `<w:bottom w:val="single" w:sz="4" w:space="0" w:color="` + ruleBodyGroupHex + `"/>`
+	if !strings.Contains(xml, wantRule) {
+		t.Fatalf("expected light-gray body group rule %s in single-page table XML", wantRule)
+	}
+
+	// If the table happens to split across pages right at the group boundary (before row 3),
+	// row 2 becomes the last row of segment 0 and must retain the thick black bottom rule (sz=12, color=000000) instead of gray.
+	b.tblBreaks["tbl:grp"] = []int{3}
+	var oSplit out
+	b.emitTable(&oSplit, "tbl:grp", "表 1.1", "分組測試表", "表 1.1  分組測試表", []Run{{Text: "表 1.1  分組測試表"}}, tbl)
+	if strings.Contains(oSplit.String(), wantRule) {
+		t.Fatalf("expected gray rule to be suppressed when group boundary coincides with page split")
 	}
 }

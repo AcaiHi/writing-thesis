@@ -38,6 +38,8 @@ const (
 	tblSpacer           = 113   // 群組表頭短線之間的間隔欄 0.2 cm
 	ruleThick, ruleMid  = 12, 6 // 頂底線 1.5 pt、表頭線 0.75 pt（單位 1/8 pt）
 	ruleGroup           = 4        // 群組表頭下的短線 0.5 pt
+	ruleBodyGroup       = 4        // 表身資料群組間的淡灰細分隔線 0.5 pt
+	ruleBodyGroupHex    = "CBD5E1" // 表身資料群組淡灰線色票（石板淺灰）
 	chapterLabelDefault = "步驟"
 	bestHighlightHex    = "1D4ED8" // 表格最佳值強調色（皇家寶石藍）
 )

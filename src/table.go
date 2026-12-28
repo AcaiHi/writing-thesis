@@ -103,6 +103,7 @@ func (b *builder) emitTable(o *out, key, cap, title, capTxt string, capRuns []Ru
 			copy(cp, k.Rows[i])
 			subRows = append(subRows, cp)
 		}
+		var subSep map[int]bool
 		for i := rStart; i < rEnd; i++ {
 			cp := make([]string, len(k.Rows[i]))
 			copy(cp, k.Rows[i])
@@ -120,9 +121,16 @@ func (b *builder) emitTable(o *out, key, cap, title, capTxt string, capRuns []Ru
 				}
 			}
 			subRows = append(subRows, cp)
+			if i+1 < rEnd && k.RowSep[i] {
+				if subSep == nil {
+					subSep = map[int]bool{}
+				}
+				subSep[len(subRows)-1] = true
+			}
 		}
 		sub := k
 		sub.Rows = subRows
+		sub.RowSep = subSep
 		o.raw(b.threeLineWithLayout(sub, fixedWidths, fixedSpaceBefore))
 	}
 }
@@ -290,14 +298,17 @@ func (b *builder) threeLineWithLayout(k Block, widths []int, spaceBefore []bool)
 	}
 	s.WriteString(`</w:tblGrid>`)
 	last := len(grid) - 1
-	border := func(top, bottom int) string {
+	border := func(top, bottom int, botColor string) string {
+		if botColor == "" {
+			botColor = "000000"
+		}
 		x := `<w:tcBorders>`
 		if top > 0 {
 			x += fmt.Sprintf(`<w:top w:val="single" w:sz="%d" w:space="0" w:color="000000"/>`, top)
 		}
 		x += `<w:left w:val="nil"/>`
 		if bottom > 0 {
-			x += fmt.Sprintf(`<w:bottom w:val="single" w:sz="%d" w:space="0" w:color="000000"/>`, bottom)
+			x += fmt.Sprintf(`<w:bottom w:val="single" w:sz="%d" w:space="0" w:color="%s"/>`, bottom, botColor)
 		}
 		return x + `<w:right w:val="nil"/></w:tcBorders>`
 	}
@@ -307,19 +318,23 @@ func (b *builder) threeLineWithLayout(k Block, widths []int, spaceBefore []bool)
 			hdr = `<w:tblHeader/>`
 		}
 		fmt.Fprintf(&s, `<w:tr><w:trPr><w:cantSplit/><w:trHeight w:val="%d" w:hRule="atLeast"/>%s</w:trPr>`, rowMin, hdr)
-		rowTop, rowBot := 0, 0
+		rowTop, rowBot, rowBotColor := 0, 0, "000000"
 		if i == 0 {
 			rowTop = ruleThick
 		}
 		if i == hr-1 {
 			rowBot = ruleMid
+		} else if i >= hr && i < last && k.RowSep[i] {
+			rowBot = ruleBodyGroup
+			rowBotColor = ruleBodyGroupHex
 		}
 		if i == last {
 			rowBot = ruleThick
+			rowBotColor = "000000"
 		}
 		for j := 0; j < ncol; j++ {
 			if spaceBefore[j] {
-				fmt.Fprintf(&s, `<w:tc><w:tcPr><w:tcW w:w="%d" w:type="dxa"/>%s</w:tcPr><w:p><w:pPr>%s%s</w:pPr></w:p></w:tc>`, spacerW, border(rowTop, rowBot), cellPPrExtra, rPr(Run{}, cellSz))
+				fmt.Fprintf(&s, `<w:tc><w:tcPr><w:tcW w:w="%d" w:type="dxa"/>%s</w:tcPr><w:p><w:pPr>%s%s</w:pPr></w:p></w:tc>`, spacerW, border(rowTop, rowBot, rowBotColor), cellPPrExtra, rPr(Run{}, cellSz))
 			}
 			c := row[j]
 			if c.text == "<" && j > 0 {
@@ -334,12 +349,13 @@ func (b *builder) threeLineWithLayout(k Block, widths []int, spaceBefore []bool)
 					w += spacerW
 				}
 			}
-			bot := rowBot
+			bot, botCol := rowBot, rowBotColor
 			vm := ""
 			if i == 0 && hr >= 2 && span > 1 {
 				bot = ruleGroup
+				botCol = "000000"
 			}
-			sameZone := func(a, b int) bool { return (a < hr) == (b < hr) }
+			sameZone := func(a, b int) bool { return (a < hr) == (b < hr) && (a >= b || !k.RowSep[a]) && (b >= a || !k.RowSep[b]) }
 			txt := c.text
 			if txt != "^" && i+1 < len(grid) && sameZone(i, i+1) && grid[i+1][j].text == "^" {
 				vm = `<w:vMerge w:val="restart"/>`
@@ -364,7 +380,7 @@ func (b *builder) threeLineWithLayout(k Block, widths []int, spaceBefore []bool)
 				r.WriteString(runXML(x, cellSz))
 			}
 			fmt.Fprintf(&s, `<w:tc><w:tcPr><w:tcW w:w="%d" w:type="dxa"/>%s%s%s<w:vAlign w:val="center"/></w:tcPr><w:p><w:pPr><w:jc w:val="center"/>%s%s</w:pPr>%s</w:p></w:tc>`,
-				w, gs, vm, border(rowTop, bot), cellPPrExtra, rPr(Run{}, cellSz), r.String())
+				w, gs, vm, border(rowTop, bot, botCol), cellPPrExtra, rPr(Run{}, cellSz), r.String())
 		}
 		s.WriteString(`</w:tr>`)
 	}
