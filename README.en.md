@@ -107,6 +107,16 @@ my-thesis/
 
 See [references/chapter-syntax.md](references/chapter-syntax.md), [references/format-spec.md](references/format-spec.md), and [references/figure-style.md](references/figure-style.md) for complete syntax and visual rules.
 
+```markdown
+Table: Method Comparison {#tbl:perf font=10}
+| Method | Cost | Time (s) |
+|---|---|---|
+| Proposed | ==120.5*== | 2.1 |
+|---|---|---|
+| Baseline | 138.4 | 3.5 |
+```
+> Inserting an extra `|---|---|---|` row inside a three-line table body draws a zero-extra-height `0.5pt` slate light-gray rule (`#CBD5E1`) beneath the preceding row; vertical merges (`^`) never cross it, and a cross-page split landing on the group boundary automatically restores the thick `1.5pt` black bottom rule.
+
 ---
 
 ## CLI Reference

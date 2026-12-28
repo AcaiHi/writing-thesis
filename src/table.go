@@ -107,11 +107,14 @@ func (b *builder) emitTable(o *out, key, cap, title, capTxt string, capRuns []Ru
 		for i := rStart; i < rEnd; i++ {
 			cp := make([]string, len(k.Rows[i]))
 			copy(cp, k.Rows[i])
-			// 若續表第一筆資料列某欄原本是 "^"（與上一頁儲存格垂直合併），向上找最近非 "^" 文字填入，避免續表首列懸空。
+			// 若續表第一筆資料列某欄原本是 "^"（與上一頁儲存格垂直合併且未跨越表身分組分隔線），向上找最近非 "^" 文字填入，避免續表首列懸空。
 			if i == rStart {
 				for j := range cp {
 					if cp[j] == "^" {
 						for up := i - 1; up >= hr; up-- {
+							if k.RowSep[up] {
+								break
+							}
 							if j < len(k.Rows[up]) && k.Rows[up][j] != "^" {
 								cp[j] = k.Rows[up][j]
 								break

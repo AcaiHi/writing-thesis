@@ -281,7 +281,138 @@ func TestBodyGroupSeparatorLightGrayRuleAndCrossSplitSuppression(t *testing.T) {
 	b.tblBreaks["tbl:grp"] = []int{3}
 	var oSplit out
 	b.emitTable(&oSplit, "tbl:grp", "表 1.1", "分組測試表", "表 1.1  分組測試表", []Run{{Text: "表 1.1  分組測試表"}}, tbl)
-	if strings.Contains(oSplit.String(), wantRule) {
+	splitXML := oSplit.String()
+	if strings.Contains(splitXML, wantRule) {
 		t.Fatalf("expected gray rule to be suppressed when group boundary coincides with page split")
 	}
+	wantThick := `<w:bottom w:val="single" w:sz="12" w:space="0" w:color="000000"/>`
+	if !strings.Contains(splitXML, wantThick) {
+		t.Fatalf("expected thick black bottom rule %s on segment boundary row", wantThick)
+	}
 }
+
+func TestBodyGroupSeparatorEdgeGuards(t *testing.T) {
+	newBuilder := func(breaks map[string][]int) *builder {
+		src := &Source{Meta: Meta{}, Bib: &Bib{byKey: map[string]*Entry{}, cited: map[string]bool{}}}
+		src.Bib.prepare("apa", false)
+		return &builder{
+			src:        src,
+			noMT:       true,
+			dry:        true,
+			pages:      map[string]string{},
+			labels:     map[string]string{"tbl:edge": "表 1.1"},
+			usedLabels: map[string]bool{},
+			tblBreaks:  breaks,
+		}
+	}
+	parseTbl := func(t *testing.T, md string) Block {
+		t.Helper()
+		tmpFile := filepath.Join(t.TempDir(), "01-test.md")
+		if err := os.WriteFile(tmpFile, []byte(md), 0644); err != nil {
+			t.Fatalf("WriteFile error: %v", err)
+		}
+		blocks, err := parseMarkdown(tmpFile)
+		if err != nil {
+			t.Fatalf("parseMarkdown error: %v", err)
+		}
+		for _, k := range blocks {
+			if k.Kind == "table" {
+				return k
+			}
+		}
+		t.Fatal("table block not found")
+		return Block{}
+	}
+	grayRule := `<w:bottom w:val="single" w:sz="4" w:space="0" w:color="` + ruleBodyGroupHex + `"/>`
+	blackGroupRule := `<w:bottom w:val="single" w:sz="4" w:space="0" w:color="000000"/>`
+	thickRule := `<w:bottom w:val="single" w:sz="12" w:space="0" w:color="000000"/>`
+
+	t.Run("multi-row group header spacer cell receives continuous gray rule", func(t *testing.T) {
+		md := "# 第一章\n\nTable: 群組表頭 {#tbl:edge}\n| 組別 | 指標群 | < | 備註 |\n| | A | B | |\n|---|---|---|---| \n| 甲 | 1 | 2 | ok |\n| :--- | :---: | :---: | ---: |\n| 乙 | 3 | 4 | ok |\n"
+		tbl := parseTbl(t, md)
+		if tbl.HeadRows != 2 || len(tbl.Rows) != 4 || !tbl.RowSep[2] {
+			t.Fatalf("unexpected parse result: HeadRows=%d len=%d RowSep=%v", tbl.HeadRows, len(tbl.Rows), tbl.RowSep)
+		}
+		var o out
+		newBuilder(map[string][]int{}).emitTable(&o, "tbl:edge", "表 1.1", "群組表頭", "表 1.1  群組表頭", []Run{{Text: "表 1.1  群組表頭"}}, tbl)
+		xml := o.String()
+		if !strings.Contains(xml, blackGroupRule) {
+			t.Fatalf("expected black group-header rule %s in header row 0", blackGroupRule)
+		}
+		// 4 data cells + 2 spacer cells around the spanned header group = 6 cells with gray bottom rule on body row 2.
+		if got := strings.Count(xml, grayRule); got != 6 {
+			t.Fatalf("expected 6 cells (incl. 2 spacer cells) with gray rule, got %d", got)
+		}
+	})
+
+	t.Run("consecutive header separator ignored and trailing separator stays thick black", func(t *testing.T) {
+		md := "# 第一章\n\nTable: 邊界分隔列 {#tbl:edge}\n| A | B |\n|---|---|\n|---|---|\n| 1 | 2 |\n|---|---|\n"
+		tbl := parseTbl(t, md)
+		if tbl.HeadRows != 1 || len(tbl.Rows) != 2 {
+			t.Fatalf("HeadRows=%d len(Rows)=%d, want 1 and 2", tbl.HeadRows, len(tbl.Rows))
+		}
+		if tbl.RowSep[0] {
+			t.Fatalf("consecutive separator right after header must not mark header row: RowSep=%v", tbl.RowSep)
+		}
+		var o out
+		newBuilder(map[string][]int{}).emitTable(&o, "tbl:edge", "表 1.1", "邊界分隔列", "表 1.1  邊界分隔列", []Run{{Text: "表 1.1  邊界分隔列"}}, tbl)
+		xml := o.String()
+		if strings.Contains(xml, grayRule) {
+			t.Fatalf("trailing separator must not render gray rule on final row")
+		}
+		if got := strings.Count(xml, thickRule); got != 2 {
+			t.Fatalf("expected 2 cells on final row with thick black bottom rule, got %d", got)
+		}
+	})
+
+	t.Run("vertical merge does not cross body group separator on single or split page", func(t *testing.T) {
+		md := "# 第一章\n\nTable: 合併隔離 {#tbl:edge}\n| 組 | 項目 |\n|---|---|\n| 甲組 | A |\n|---|---|\n| ^ | B |\n"
+		tbl := parseTbl(t, md)
+		var o out
+		newBuilder(map[string][]int{}).emitTable(&o, "tbl:edge", "表 1.1", "合併隔離", "表 1.1  合併隔離", []Run{{Text: "表 1.1  合併隔離"}}, tbl)
+		xml := o.String()
+		if strings.Contains(xml, `<w:vMerge`) {
+			t.Fatalf("vertical merge must not cross body group separator: %s", xml)
+		}
+		if !strings.Contains(xml, `>^</w:t>`) {
+			t.Fatalf("expected literal '^' cell text when isolated by body group separator")
+		}
+
+		// Split exactly at row 2 (immediately after RowSep[1]): must not inherit "甲組" across separator.
+		var oSplit out
+		newBuilder(map[string][]int{"tbl:edge": {2}}).emitTable(&oSplit, "tbl:edge", "表 1.1", "合併隔離", "表 1.1  合併隔離", []Run{{Text: "表 1.1  合併隔離"}}, tbl)
+		parts := strings.Split(oSplit.String(), "<w:tblGrid>")
+		if len(parts) != 3 {
+			t.Fatalf("expected 2 tables after split, got %d", len(parts)-1)
+		}
+		if strings.Contains(parts[2], "甲組") || !strings.Contains(parts[2], `>^</w:t>`) {
+			t.Fatalf("split continuation must not restore label across body group separator: %s", parts[2])
+		}
+	})
+
+	t.Run("continuation segment remaps internal body group separator accurately", func(t *testing.T) {
+		md := "# 第一章\n\nTable: 續表內分隔 {#tbl:edge}\n| 組 | 值 |\n|---|---|\n| A | 1 |\n| B | 2 |\n|---|---|\n| C | 3 |\n| D | 4 |\n"
+		tbl := parseTbl(t, md)
+		var o out
+		newBuilder(map[string][]int{"tbl:edge": {2}}).emitTable(&o, "tbl:edge", "表 1.1", "續表內分隔", "表 1.1  續表內分隔", []Run{{Text: "表 1.1  續表內分隔"}}, tbl)
+		parts := strings.Split(o.String(), "<w:tblGrid>")
+		if len(parts) != 3 {
+			t.Fatalf("expected 2 tables after split, got %d", len(parts)-1)
+		}
+		if strings.Contains(parts[1], grayRule) {
+			t.Fatalf("segment 0 must not contain gray rule")
+		}
+		// Segment 1 rows: [header, B, C, D]; RowSep[2] (row B) remaps to continuation row index 1 (rows[2]), so 2 cells get gray rule.
+		rows := strings.Split(parts[2], "<w:tr>")
+		if len(rows) != 5 { // prefix + 4 rows
+			t.Fatalf("expected 4 rows in continuation table, got %d", len(rows)-1)
+		}
+		if strings.Count(rows[2], grayRule) != 2 {
+			t.Fatalf("expected gray rule on continuation data row B (rows[2]), got %d", strings.Count(rows[2], grayRule))
+		}
+		if strings.Contains(rows[3], grayRule) || strings.Contains(rows[4], grayRule) {
+			t.Fatalf("gray rule appeared on wrong continuation row")
+		}
+	})
+}
+

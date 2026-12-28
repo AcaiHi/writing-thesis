@@ -1,7 +1,7 @@
 {
   "skill": "writing-thesis",
-  "version": "1.3.0",
-  "date": "2026-12-27",
+  "version": "1.4.0",
+  "date": "2026-12-29",
   "environment": {
     "os": "linux/amd64",
     "cpu": "cloud-vm",
@@ -81,6 +81,16 @@
       "eval_method": "Regression & Edge Tests (-race) + Destructive XML Tamper Fix + Fresh-Context Subagent Eval (research)",
       "baseline": "Draft PR #15 was branched off v1.2.0 (stale), lacked unit tests for reHardSecRef and mathRuns error text, used \\b matching v1.2/1.2.3.4 falsely in edge cases, returned early before checking hardcoded section refs when a relative ref appeared on the same line, did not scan table cells, and broke the sz=26 XML tamper target in TestEndToEndPureOOXMLBuildAndCheckDoc (plus pre-existing rPr duplicate-tag miss)",
       "candidate": "Rebased onto v1.2.1; refined reHardSecRef and extracted checkHardSecRef across prose/lists/table cells; fixed break-vs-return; added TestCheckHardSecRefAndEdgeGuards and TestCheckSourceSectionLabelsAndRejectsViolations; verified destructive Calibri + sz=26 both caught (vBad >= 2). Fresh-context subagent (reading only SKILL.md + references/*.md) correctly answered {#sec:...}/@sec:... usage, unused heading non-orphan rule, table/prose hardcoded-section-ref rejection, and zero-CJK math rule, and flagged missing cases/\\text{if }/\\text{otherwise} guidance and error severity in chapter-syntax.md—both clarified immediately. go vet + go test -race + skill-lint --profile oss-skill --strict pass with 0 errors/warnings",
+      "decision": "Pass"
+    },
+    {
+      "id": "H8",
+      "pr": "#16",
+      "type": "Extract + Fix",
+      "summary": "Support zero-extra-height 0.5 pt slate light-gray (#CBD5E1) body group separator rules inside three-line tables via extra Markdown |---|---| rows, isolating vertical merges (^) and restoring thick 1.5 pt black bottom rules when splits land on group boundaries",
+      "eval_method": "Red/Green Regression & Edge Tests (-race) + Fresh-Context Subagent Eval (research)",
+      "baseline": "Before PR #16, extra |---|---| rows in a table body rewrote HeadRows; on initial PR #16, emitTable still restored ^ across RowSep[up] when a cross-page split landed at a group boundary, bilingual README/CHANGELOG lacked examples, and references/*.md omitted boundary details (spacer continuity, cross-page overwrite, redundant/trailing separators, isolated ^ behavior)",
+      "candidate": "Red/Green confirmed: TestBodyGroupSeparatorEdgeGuards caught emitTable restoring '甲組' across RowSep[1], fixed via if k.RowSep[up] { break }; added edge tests for spacer cells, consecutive/trailing separators, vertical merge isolation, and continuation subSep remapping. Fresh-context subagent (reading only SKILL.md + references/*.md) chose extra |---|---| without blank rows, reported 0.5 pt #CBD5E1 and ^ non-crossing, and flagged missing docs on boundary overwrite, 113 twips spacer continuity, redundant/trailing separators, and isolated ^ behavior—all clarified concisely in chapter-syntax.md and format-spec.md. Speculative custom separator-color config deferred (no cross-theme demand). go vet + go test -race (63.4% coverage) + skill-lint --profile oss-skill --git-log --strict pass with 0 errors/warnings",
       "decision": "Pass"
     }
   ],
